@@ -1,0 +1,81 @@
+<local:MyPageRight
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:PCL" xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d" x:Class="PCL.PageDeveloperDebug"
+    PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+
+            <local:MyCard Margin="0,15" Title="{DynamicResource Setup.Developer.Debug.Title}">
+                <Grid Margin="25,40,25,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="20" />
+                    </Grid.RowDefinitions>
+                    <local:MyCheckBox Grid.Row="0" Text="{DynamicResource Setup.Developer.Debug.ForceShow}"
+                                      x:Name="CheckForceShow" Change="CheckForceShow_Change" />
+                </Grid>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="{DynamicResource Setup.Developer.Debug.Tools.Title}">
+                <Grid Margin="25,40,25,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="35" />
+                        <RowDefinition Height="14" />
+                        <RowDefinition Height="35" />
+                    </Grid.RowDefinitions>
+                    <local:MyButton Grid.Row="0" Grid.Column="0" x:Name="BtnOpenConfig" MinWidth="140" Padding="13,0"
+                                    Margin="0,0,20,0" Text="{DynamicResource Setup.Developer.Debug.OpenConfig}"
+                                    Click="ButtonOpenConfig_OnClick" />
+                    <local:MyButton Grid.Row="0" Grid.Column="1" x:Name="BtnOpenLog" MinWidth="140" Padding="13,0"
+                                    Margin="0,0,20,0" Text="{DynamicResource Setup.Developer.Debug.OpenLog}"
+                                    Click="ButtonOpenLog_OnClick" />
+                    <local:MyButton Grid.Row="0" Grid.Column="2" x:Name="BtnOpenApp" MinWidth="140" Padding="13,0"
+                                    Margin="0,0,20,0" Text="{DynamicResource Setup.Developer.Debug.OpenApp}"
+                                    Click="ButtonOpenApp_OnClick" />
+                    <local:MyButton Grid.Row="2" Grid.Column="0" x:Name="BtnCopyInfo" MinWidth="140" Padding="13,0"
+                                    Margin="0,0,20,0" Text="{DynamicResource Setup.Developer.Debug.CopyInfo}"
+                                    Click="ButtonCopyInfo_OnClick" />
+                </Grid>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="{DynamicResource Setup.Developer.Debug.Status.Title}">
+                <Grid Margin="25,40,25,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="20" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="20" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="20" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="20" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,25,0"
+                               Text="{DynamicResource Setup.Developer.Debug.Status.Arch}" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="TextArch" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,25,0"
+                               Text="{DynamicResource Setup.Developer.Debug.Status.Memory}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="TextMemory" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,25,0"
+                               Text="{DynamicResource Setup.Developer.Debug.Status.Threads}" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" x:Name="TextThreads" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="6" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,25,0"
+                               Text="{DynamicResource Setup.Developer.Debug.Status.Uptime}" />
+                    <TextBlock Grid.Row="6" Grid.Column="1" x:Name="TextUptime" VerticalAlignment="Center" />
+                </Grid>
+            </local:MyCard>
+
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

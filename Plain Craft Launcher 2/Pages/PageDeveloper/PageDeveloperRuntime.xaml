@@ -1,0 +1,78 @@
+<local:MyPageRight
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:PCL" xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d" x:Class="PCL.PageDeveloperRuntime"
+    PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+
+            <local:MyCard Margin="0,15" Title="{DynamicResource Setup.Developer.Runtime.Title}">
+                <Grid Margin="25,40,25,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="20" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="20" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,25,0"
+                               Text="{DynamicResource Dev.Runtime.Label.Launcher}" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="TextRuntime" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,25,0"
+                               Text="{DynamicResource Dev.Runtime.Label.DotNet}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="TextDotNet" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Top" Margin="0,0,25,0"
+                               Text="{DynamicResource Dev.Runtime.Label.Path}" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" x:Name="TextPath" VerticalAlignment="Top" TextWrapping="Wrap" Opacity="0.7" />
+                </Grid>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,0,0,15" Title="{DynamicResource Dev.Runtime.Pc.Title}">
+                <Grid Margin="25,40,25,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="20" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="20" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="20" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="20" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="20" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="20" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,25,0"
+                               Text="{DynamicResource Dev.Runtime.Label.Os}" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" x:Name="TextOs" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,25,0"
+                               Text="{DynamicResource Dev.Runtime.Label.Arch}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" x:Name="TextArch" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,25,0"
+                               Text="{DynamicResource Dev.Runtime.Label.Cpu}" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" x:Name="TextCpu" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Grid.Row="6" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,25,0"
+                               Text="{DynamicResource Dev.Runtime.Label.Memory}" />
+                    <TextBlock Grid.Row="6" Grid.Column="1" x:Name="TextMemory" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="8" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,25,0"
+                               Text="{DynamicResource Dev.Runtime.Label.Screen}" />
+                    <TextBlock Grid.Row="8" Grid.Column="1" x:Name="TextScreen" VerticalAlignment="Center" />
+                    <TextBlock Grid.Row="10" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,25,0"
+                               Text="{DynamicResource Dev.Runtime.Label.Dpi}" />
+                    <TextBlock Grid.Row="10" Grid.Column="1" x:Name="TextDpi" VerticalAlignment="Center" />
+                </Grid>
+            </local:MyCard>
+
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

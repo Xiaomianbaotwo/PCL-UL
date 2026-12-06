@@ -1,0 +1,59 @@
+<local:MyPageRight
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:PCL" xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d" x:Class="PCL.PageSetupDeveloper"
+    PanScroll="{Binding ElementName=PanBack}">
+    <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
+        <StackPanel x:Name="PanMain" Margin="25,10">
+
+            <local:MyCard Margin="0,15" Title="{DynamicResource Setup.Developer.Ms.Title}">
+                <StackPanel Margin="25,40,25,16">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Center" HorizontalAlignment="Left" Margin="0,0,25,0"
+                                   Text="{DynamicResource Setup.Ui.Launcher.MsClientId}" />
+                        <local:MyComboBox Grid.Column="1" x:Name="ComboMsClientId"
+                                          SelectionChanged="ComboMsClientId_OnSelectionChanged">
+                            <local:MyComboBoxItem Content="PCL" Tag="fe72edc2-3a6f-4280-90e8-e2beb64ce7e1" />
+                            <local:MyComboBoxItem Content="HMCL" Tag="6a3728d6-27a3-4180-99bb-479895b8f88e" />
+                            <local:MyComboBoxItem Content="PolyMC" Tag="6b329578-bfec-42a3-b503-303ab3f2ac96" />
+                            <local:MyComboBoxItem Content="{DynamicResource Setup.Developer.Ms.Preset.Alt}"
+                                                  Tag="4a07b708-b86d-4365-a55f-f4f23ecb85ab" />
+                            <local:MyComboBoxItem Content="{DynamicResource Setup.Developer.Ms.Preset.Custom}" />
+                        </local:MyComboBox>
+                    </Grid>
+                    <local:MyTextBox x:Name="TextMsClientId" Margin="0,12,0,0" Height="32"
+                                     ToolTip="{DynamicResource Setup.Developer.Ms.Custom.ToolTip}"
+                                     ValidatedTextChanged="TextMsClientId_OnValidatedTextChanged" />
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,15" Title="{DynamicResource Setup.Developer.Debug.Title}">
+                <StackPanel Margin="25,40,25,20">
+                    <local:MyCheckBox Text="{DynamicResource Setup.Developer.Debug.ForceShow}" Height="22"
+                                      x:Name="CheckForceShow" Change="CheckForceShow_Change" />
+                    <WrapPanel Margin="0,14,0,0">
+                        <local:MyButton MinWidth="140" Text="{DynamicResource Setup.Developer.Debug.OpenConfig}"
+                                        ColorType="Normal" Margin="0,0,12,0" Click="ButtonOpenConfig_OnClick" />
+                        <local:MyButton MinWidth="140" Text="{DynamicResource Setup.Developer.Debug.OpenLog}"
+                                        ColorType="Normal" Click="ButtonOpenLog_OnClick" />
+                    </WrapPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard Margin="0,15,0,25" Title="{DynamicResource Setup.Developer.Runtime.Title}">
+                <StackPanel Margin="25,40,25,20">
+                    <TextBlock x:Name="TextRuntime" TextWrapping="Wrap" Margin="0,0,0,6" />
+                    <TextBlock x:Name="TextDotNet" TextWrapping="Wrap" Margin="0,0,0,6" />
+                    <TextBlock x:Name="TextPath" TextWrapping="Wrap" Opacity="0.7" />
+                </StackPanel>
+            </local:MyCard>
+
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>

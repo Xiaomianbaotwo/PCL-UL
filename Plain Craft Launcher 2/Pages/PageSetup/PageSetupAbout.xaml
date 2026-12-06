@@ -1,0 +1,318 @@
+<local:MyPageRight
+    x:Class="PCL.PageSetupAbout"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:app="clr-namespace:PCL.Core.App;assembly=PCL.Core"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:PCL"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    DataContext="{Binding Source={x:Static app:Basics.Metadata}}"
+    PanScroll="{Binding ElementName=PanBack}"
+    RenderOptions.BitmapScalingMode="LowQuality">
+    <local:MyScrollViewer
+        x:Name="PanBack"
+        HorizontalScrollBarVisibility="Disabled"
+        VerticalScrollBarVisibility="Auto">
+        <StackPanel
+            x:Name="PanMain"
+            Margin="25,10"
+            Grid.IsSharedSizeScope="True">
+
+            <!-- PCL UL：原作者 → 开发者 → 本项目 -->
+            <local:MyCard Margin="0,15" Title="{DynamicResource Setup.About.Title}">
+                <Grid Margin="21,40,21,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="45" />
+                        <RowDefinition Height="45" />
+                        <RowDefinition Height="45" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="40" />
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="150" />
+                    </Grid.ColumnDefinitions>
+                    <local:MyListItem
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Margin="-5,0,15,0"
+                        Info="{DynamicResource Setup.About.OriginalAuthor.Info}"
+                        IsHitTestVisible="False"
+                        Title="{DynamicResource Setup.About.OriginalAuthor.Name}" />
+                    <local:MyListItem
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Margin="-5,0,15,0"
+                        Info="{DynamicResource Setup.About.Developer.Info}"
+                        IsHitTestVisible="False"
+                        Title="{DynamicResource Setup.About.Developer.Name}" />
+                    <local:MyListItem
+                        x:Name="ItemAboutPcl"
+                        Grid.Row="2"
+                        Grid.Column="1"
+                        Margin="-5,0,15,0"
+                        Info="{DynamicResource Setup.About.Version.Info}"
+                        IsHitTestVisible="False"
+                        Title="{Binding Name}" />
+                    <Image
+                        Grid.Row="0"
+                        Margin="3"
+                        Source="/PCLUL;component/Images/Heads/LTCat.jpg">
+                        <Image.Clip>
+                            <EllipseGeometry Center="17 17" RadiusX="17" RadiusY="17" />
+                        </Image.Clip>
+                    </Image>
+                    <Image
+                        Grid.Row="1"
+                        Margin="3"
+                        Source="/PCLUL;component/Images/Heads/Xiaomianbao2.png">
+                        <Image.Clip>
+                            <EllipseGeometry Center="17 17" RadiusX="17" RadiusY="17" />
+                        </Image.Clip>
+                    </Image>
+                    <Image
+                        x:Name="ImgPCLLogo"
+                        Grid.Row="2"
+                        Margin="3" MouseLeftButtonDown="ImgPCLLogo_Click"
+                        Source="/PCLUL;component/Images/Logo-PCLUL.png">
+                        <Image.Clip>
+                            <EllipseGeometry Center="17 17" RadiusX="17" RadiusY="17" />
+                        </Image.Clip>
+                    </Image>
+                    <local:MyButton
+                        Grid.Row="0"
+                        Grid.Column="2"
+                        Height="35"
+                        local:CustomEventService.EventData="https://ifdian.net/a/LTCat"
+                        local:CustomEventService.EventType="OpenUrl"
+                        Text="{DynamicResource Setup.About.SponsorOriginalAuthor}" />
+                    <local:MyButton
+                        Grid.Row="1"
+                        Grid.Column="2"
+                        Height="35"
+                        local:CustomEventService.EventData="https://github.com/Xiaomianbaotwo"
+                        local:CustomEventService.EventType="OpenUrl"
+                        Text="{DynamicResource Setup.About.GitHubHome}" />
+                    <local:MyButton
+                        Grid.Row="2"
+                        Grid.Column="2"
+                        Height="35"
+                        local:CustomEventService.EventData="https://github.com/Xiaomianbaotwo/PCL-UL"
+                        local:CustomEventService.EventType="OpenUrl"
+                        Text="{DynamicResource Setup.About.SourceCode}" />
+                </Grid>
+            </local:MyCard>
+
+            <!-- PCL UL：仅保留上游与社区共有的鸣谢对象 -->
+            <local:MyCard Margin="0,0,0,15" Title="{DynamicResource Setup.About.SpecialThanks.Title}">
+                <Grid Margin="21,40,21,16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="45" />
+                        <RowDefinition x:Name="RowMcmod" Height="45" />
+                        <RowDefinition Height="45" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="40" />
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="150" />
+                    </Grid.ColumnDefinitions>
+                    <local:MyListItem
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Margin="-5,0,15,0"
+                        Info="{DynamicResource Setup.About.SpecialThanks.Info.Bmclapi}"
+                        IsHitTestVisible="False"
+                        Title="{DynamicResource Setup.About.SpecialThanks.Name.Bangbang93}" />
+                    <local:MyButton
+                        Grid.Row="0"
+                        Grid.Column="2"
+                        Height="35"
+                        local:CustomEventService.EventData="https://afdian.com/a/bangbang93"
+                        local:CustomEventService.EventType="OpenUrl"
+                        Text="{DynamicResource Setup.About.SpecialThanks.SponsorMirror}" />
+                    <local:MyListItem
+                        x:Name="ItemMcmod"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Margin="-5,0,15,0"
+                        Info="{DynamicResource Setup.About.SpecialThanks.Info.Mcmod}"
+                        IsHitTestVisible="False"
+                        Title="{DynamicResource Setup.About.SpecialThanks.Name.Mcmod}" />
+                    <local:MyButton
+                        x:Name="BtnMcmod"
+                        Grid.Row="1"
+                        Grid.Column="2"
+                        Height="35"
+                        local:CustomEventService.EventData="https://www.mcmod.cn"
+                        local:CustomEventService.EventType="OpenUrl"
+                        Text="{DynamicResource Setup.About.SpecialThanks.OpenMcmod}" />
+                    <local:MyListItem
+                        Grid.Row="2"
+                        Grid.Column="1"
+                        Grid.ColumnSpan="2"
+                        Margin="-5,0,0,0"
+                        Info="{DynamicResource Setup.About.SpecialThanks.Info.Mcim}"
+                        IsHitTestVisible="False"
+                        Title="{DynamicResource Setup.About.SpecialThanks.Name.Z0z0r4}" />
+                    <Image
+                        Grid.Row="0"
+                        Margin="3"
+                        Source="/PCLUL;component/Images/Heads/bangbang93.png">
+                        <Image.Clip>
+                            <EllipseGeometry Center="17 17" RadiusX="17" RadiusY="17" />
+                        </Image.Clip>
+                    </Image>
+                    <Image
+                        x:Name="ImgMcmod"
+                        Grid.Row="1"
+                        Margin="3"
+                        Source="/PCLUL;component/Images/Heads/wiki.png">
+                        <Image.Clip>
+                            <EllipseGeometry Center="17 17" RadiusX="17" RadiusY="17" />
+                        </Image.Clip>
+                    </Image>
+                    <Image
+                        Grid.Row="2"
+                        Margin="3"
+                        Source="/PCLUL;component/Images/Heads/z0z0r4.png">
+                        <Image.Clip>
+                            <EllipseGeometry Center="17 17" RadiusX="17" RadiusY="17" />
+                        </Image.Clip>
+                    </Image>
+                </Grid>
+            </local:MyCard>
+
+            <local:MyCard
+                Margin="0,0,0,15"
+                CanSwap="True"
+                Title="{DynamicResource Setup.About.Legal.Title}">
+                <StackPanel Margin="25,39,23,20">
+                    <TextBlock
+                        Margin="0,6,0,4"
+                        FontWeight="Bold"
+                        Text="{DynamicResource Setup.About.Legal.PrivacyNotice}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Margin="0,0,0,2"
+                        LineHeight="17"
+                        Text="{DynamicResource Setup.About.Legal.PrivacyText}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Margin="0,12,0,4"
+                        FontWeight="Bold"
+                        Text="{DynamicResource Setup.About.Legal.OtherInfo}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Margin="0,0,0,2"
+                        LineHeight="17"
+                        Text="{DynamicResource Setup.About.Legal.CopyrightText}"
+                        TextWrapping="Wrap" />
+                    <!-- PCL UL：写明项目来源与对上游的修改，满足 PCL CE 的署名与「二次创作须说明」要求 -->
+                    <TextBlock
+                        Margin="0,12,0,4"
+                        FontWeight="Bold"
+                        Text="{DynamicResource Setup.About.Legal.OriginTitle}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Margin="0,0,0,2"
+                        LineHeight="17"
+                        Text="{DynamicResource Setup.About.Legal.OriginText}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Margin="0,12,0,4"
+                        FontWeight="Bold"
+                        Text="{DynamicResource Setup.About.Legal.CeLicenseTitle}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Margin="0,0,0,2"
+                        LineHeight="17"
+                        Text="{DynamicResource Setup.About.Legal.CeLicenseText}"
+                        TextWrapping="Wrap" />
+                    <StackPanel
+                        Height="35"
+                        Margin="0,12,0,0"
+                        HorizontalAlignment="Left"
+                        Orientation="Horizontal">
+                        <local:MyButton
+                            Margin="0,0,20,0"
+                            ColorType="Highlight"
+                            local:CustomEventService.EventData="https://github.com/Xiaomianbaotwo/PCL-UL"
+                            local:CustomEventService.EventType="OpenUrl"
+                            Padding="13,0"
+                            Text="{DynamicResource Setup.About.Legal.CommunitySource}" />
+                        <local:MyButton
+                            Margin="0,0,20,0"
+                            local:CustomEventService.EventData="https://github.com/PCL-Community/PCL-CE"
+                            local:CustomEventService.EventType="OpenUrl"
+                            Padding="13,0"
+                            Text="{DynamicResource Setup.About.Legal.OpenCe}" />
+                        <local:MyButton
+                            Margin="0,0,20,0"
+                            local:CustomEventService.EventData="https://github.com/PCL-Community/PCL-CE/blob/dev/Plain%20Craft%20Launcher%202/LICENCE"
+                            local:CustomEventService.EventType="OpenUrl"
+                            Padding="13,0"
+                            Text="{DynamicResource Setup.About.Legal.OpenCeLicense}" />
+                    </StackPanel>
+                </StackPanel>
+            </local:MyCard>
+
+            <local:MyCard
+                Margin="0,0,0,15"
+                CanSwap="True"
+                IsSwapped="True"
+                Title="{DynamicResource Setup.About.UpstreamLegal.Title}">
+                <StackPanel Margin="25,39,23,20">
+                    <TextBlock
+                        Margin="0,6,0,4"
+                        FontWeight="Bold"
+                        Text="{DynamicResource Setup.About.Legal.PrivacyNotice}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Margin="0,0,0,2"
+                        LineHeight="17"
+                        Text="{DynamicResource Setup.About.UpstreamLegal.PrivacyText}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Margin="0,12,0,4"
+                        FontWeight="Bold"
+                        Text="{DynamicResource Setup.About.Legal.OtherInfo}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Margin="0,0,0,2"
+                        LineHeight="17"
+                        Text="{DynamicResource Setup.About.UpstreamLegal.CopyrightText}"
+                        TextWrapping="Wrap" />
+                    <StackPanel
+                        Height="35"
+                        Margin="0,12,0,0"
+                        HorizontalAlignment="Left"
+                        Orientation="Horizontal">
+                        <local:MyButton
+                            Width="160"
+                            Margin="0,0,20,0"
+                            ColorType="Highlight"
+                            local:CustomEventService.EventData="https://shimo.im/docs/rGrd8pY8xWkt6ryW"
+                            local:CustomEventService.EventType="OpenUrl"
+                            Padding="13,0"
+                            Text="{DynamicResource Setup.About.UpstreamLegal.TermsAndDisclaimer}" />
+                        <local:MyButton
+                            Width="120"
+                            Margin="0,0,20,0"
+                            local:CustomEventService.EventData="https://github.com/Meloong-Git/PCL"
+                            local:CustomEventService.EventType="OpenUrl"
+                            Padding="13,0"
+                            Text="{DynamicResource Setup.About.UpstreamLegal.OpenSource}" />
+                        <local:MyButton
+                            Width="140"
+                            Margin="0,0,20,0"
+                            local:CustomEventService.EventData="https://github.com/PCL-Community/PCL-CE/blob/dev/Plain%20Craft%20Launcher%202/LICENCE"
+                            local:CustomEventService.EventType="OpenUrl"
+                            Padding="13,0"
+                            Text="{DynamicResource Setup.About.UpstreamLegal.Licence}" />
+                    </StackPanel>
+                </StackPanel>
+            </local:MyCard>
+
+        </StackPanel>
+    </local:MyScrollViewer>
+</local:MyPageRight>
