@@ -585,11 +585,22 @@ public partial class MyListItem : IMyRadio
             else if (logo.EndsWithF(".png", true) || logo.EndsWithF(".jpg", true) || logo.EndsWithF(".webp", true))
             {
                 // 位图
+                // 【修复】图标加载失败不应让列表项渲染整体崩溃：失败时退化为无背景，并记录 Developer 日志
+                Brush logoBrush = null;
+                try
+                {
+                    logoBrush = new MyBitmap(logo);
+                }
+                catch (Exception ex)
+                {
+                    ModBase.Log(ex, $"加载列表项图标失败（{logo}）", ModBase.LogLevel.Developer);
+                }
+
                 pathLogo = new Canvas
                 {
                     Tag = this,
                     IsHitTestVisible = LogoClickable,
-                    Background = new MyBitmap(logo),
+                    Background = logoBrush,
                     RenderTransformOrigin = new Point(0.5d, 0.5d),
                     RenderTransform = new ScaleTransform { ScaleX = LogoScale, ScaleY = LogoScale },
                     SnapsToDevicePixels = true,

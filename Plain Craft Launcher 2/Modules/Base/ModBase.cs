@@ -1564,14 +1564,14 @@ public static class ModBase
         {
             var withBlock = cMDProcess.StartInfo;
             withBlock.FileName = linkDPath;
-            withBlock.Arguments = $"\"{linkPath}\" \"{targetPath}\"";
+            // 【修复】参数统一加引号并转义内部引号，避免路径含空格或引号时参数被拆开
+            withBlock.Arguments = $"\"{linkPath.Replace("\"", "\\\"")}\" \"{targetPath.Replace("\"", "\\\"")}\"";
             withBlock.CreateNoWindow = true;
             withBlock.UseShellExecute = false;
         }
         cMDProcess.Start();
-        while (!cMDProcess.HasExited)
-        {
-        }
+        // 【修复】原实现是 while (!HasExited) {} 忙等，会占满一个 CPU 核心，改为阻塞等待
+        cMDProcess.WaitForExit();
     }
 
     #endregion

@@ -1205,7 +1205,11 @@ public static class ModModpack
                     Path.Combine(targetFolder, ".minecraft", archiveBaseFolder.Replace("/", @"\").TrimStart('\\')), instanceName,
                     false); // 格式例如：包裹文件夹\.minecraft\（最短为空字符串）
                 // 调用 modpack 文件进行安装
-                var modpackFile = Directory.GetFiles(targetFolder, "modpack.*", SearchOption.AllDirectories).First();
+                // 【修复】原来直接 .First()，压缩包里没有 modpack.* 时只会抛无信息的 InvalidOperationException
+                var modpackFiles = Directory.GetFiles(targetFolder, "modpack.*", SearchOption.AllDirectories);
+                if (modpackFiles.Length == 0)
+                    throw new Exception(Lang.Text("Minecraft.Download.Modpack.UnknownArchiveStructure"));
+                var modpackFile = modpackFiles[0];
                 ModBase.Log("[Modpack] 调用 modpack 文件继续安装：" + modpackFile);
                 ModpackInstall(modpackFile);
             })

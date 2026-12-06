@@ -188,7 +188,8 @@ public static class Basics
         return resourceInfo?.Stream;
     }
 
-    private const string AssemblyImagePath = "pack://application:,,,/Plain Craft Launcher 2;component/Images/";
+    // 【修复】程序集名必须是 PCLUL，原值 "Plain Craft Launcher 2" 会解析失败
+    private const string AssemblyImagePath = "pack://application:,,,/PCLUL;component/Images/";
     public static string GetAppImagePath(string imageName) => AssemblyImagePath + imageName;
 
     #endregion

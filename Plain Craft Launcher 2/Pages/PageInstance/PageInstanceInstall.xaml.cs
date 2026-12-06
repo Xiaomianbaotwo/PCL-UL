@@ -460,7 +460,16 @@ public partial class PageInstanceInstall
         }
 
         // Minecraft
-        ImgMinecraft.Source = new MyBitmap(_vanillaIcon);
+        // 【修复】图标加载失败不应在页面 Loaded 阶段抛出，否则整页初始化会被未捕获异常中断
+        try
+        {
+            ImgMinecraft.Source = new MyBitmap(_vanillaIcon);
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, $"加载实例图标失败（{_vanillaIcon}）", ModBase.LogLevel.Developer);
+            ImgMinecraft.Source = null;
+        }
         LabMinecraft.Text = _vanillaName;
         LabMinecraft.Foreground = ThemeManager.colorGray1;
         // OptiFine

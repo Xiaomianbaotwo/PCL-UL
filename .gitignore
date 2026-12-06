@@ -349,3 +349,8 @@ MaskFiles/
 # PCL UL 发布产物（由 Releases 提供）
 dist/
 
+
+# 本地发布物料与内部文档
+PCL UL 成品发布/
+BUG审查-*.md
+

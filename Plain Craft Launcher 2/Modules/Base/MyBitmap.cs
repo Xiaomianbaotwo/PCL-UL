@@ -41,6 +41,10 @@ public class MyBitmap
                     const string packPrefix = "pack://application:,,,/";
                     if (pathFix.StartsWithF(packPrefix))
                         pathFix = pathFix.Substring(packPrefix.Length);
+                    // 【修复】先剥掉前导斜杠，否则 "/PCLUL;component/xxx" 无法匹配程序集前缀，
+                    // 会原样落入 FileStream 分支，报「文件名、目录名或卷标语法不正确」
+                    if (pathFix.StartsWith("/"))
+                        pathFix = pathFix.Substring(1);
                     pathFix = System.Text.RegularExpressions.Regex.Replace(
                         pathFix,
                         @"^[^;\\/]+;component/",
@@ -87,7 +91,9 @@ public class MyBitmap
             }
             catch (Exception ex)
             {
-                pic = (Bitmap)System.Windows.Application.Current.TryFindResource(filePathOrResourceName);
+                // 【修复】不再直接 (Bitmap) 强转：TryFindResource 可能返回 ImageSource、ImageBrush、Style 等，
+                // 强转会抛 InvalidCastException，把原始错误掩盖成「错误处理自身崩溃」
+                pic = TryResolveBitmapResource(filePathOrResourceName);
                 if (pic is null)
                 {
                     pic = new Bitmap(1, 1);
@@ -100,6 +106,30 @@ public class MyBitmap
                 break;
             }
         } while (false);
+    }
+
+    /// <summary>
+    ///     尝试把 WPF 资源转换为 Bitmap，任何一步失败都只返回 null，不再向外抛异常。
+    /// </summary>
+    private static Bitmap TryResolveBitmapResource(string key)
+    {
+        try
+        {
+            switch (System.Windows.Application.Current?.TryFindResource(key))
+            {
+                case Bitmap bmp:
+                    return bmp;
+                case ImageSource source:
+                    return new MyBitmap(source).pic;
+                default:
+                    return null;
+            }
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, $"尝试按资源加载图片失败（{key}）", ModBase.LogLevel.Developer);
+            return null;
+        }
     }
 
     public MyBitmap(ImageSource image)
