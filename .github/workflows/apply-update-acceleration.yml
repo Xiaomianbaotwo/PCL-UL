@@ -1,0 +1,47 @@
+name: Apply PCL UL update acceleration
+
+on:
+  push:
+    paths:
+      - .github/workflows/apply-update-acceleration.yml
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download update package
+        run: |
+          curl -L --fail --retry 3 -o /tmp/update.zip "https://aka.doubaocdn.com/s/8P7qZqwqyD"
+          rm -rf /tmp/update
+          mkdir -p /tmp/update
+          unzip -q /tmp/update.zip -d /tmp/update
+
+      - name: Apply files
+        run: |
+          cp -a /tmp/update/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            PCL.Core/App/Config.cs \
+            PCL.Core/App/ConfigEnums.cs \
+            PCL.Core/App/Localization/Languages \
+            "Plain Craft Launcher 2/Modules/Base/ModBase.cs" \
+            "Plain Craft Launcher 2/Modules/Updates" \
+            "Plain Craft Launcher 2/Pages/PageSetup/PageSetupUpdate.xaml" \
+            "Plain Craft Launcher 2/Pages/PageSetup/PageSetupUpdate.xaml.cs" \
+            "Plain Craft Launcher 2/Pages/PageSetup/PageSetupFeedback.xaml" \
+            "Plain Craft Launcher 2/Pages/PageSetup/PageSetupFeedback.xaml.cs"
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Add update acceleration presets and improve feedback page"
+          git push origin HEAD:main
