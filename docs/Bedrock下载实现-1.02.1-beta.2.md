@@ -98,6 +98,21 @@
 10. **缓存版本字段未校验**：本地缓存可能被手工修改成任意版本号。加载缓存时校验 `bedrock-server-<version>.zip` 文件名、渠道、平台和下载类型必须一致。
 11. **下载源大小变化未提前失败**：探测大小与实际响应头不一致时仍继续写入，最后才报错。现在在写文件前比较 `Content-Length`/`Content-Range.Length`，不一致立即失败并进入重试。
 12. **缓存 DTO 可访问性风险**：`CacheModel`/`CacheRelease` 为私有嵌套类型，`System.Text.Json` 反序列化依赖反射可见性。改为 `internal`，确保缓存能稳定读取。
+13. **HTTP 超时被当成用户取消**：`HttpClient` 超时抛出的 `TaskCanceledException` 也是 `OperationCanceledException`，原逻辑直接向上抛，导致官方索引超时不会回退缓存，下载超时不会重试。改为只在用户令牌真正取消时向上抛，其余按可重试错误处理。
+14. **校验阶段取消会删断点**：`VerifyPartAsync` 的兜底 `catch` 把取消异常也捕获并删除 `.part`。用户取消 MD5/ZIP 校验后断点丢失。改为取消时保留 `.part`。
+15. **Linux 启动命令缺少目录切换**：只复制 `LD_LIBRARY_PATH=. ./bedrock_server`，用户在新终端执行时不在安装目录。改为 `cd "<安装目录>" && chmod +x bedrock_server && LD_LIBRARY_PATH=. ./bedrock_server`。
+16. **运行目录前缀误判**：`IsServerRunning` 用 `StartsWith(folder)` 比较路径，`bedrock\win` 会误匹配 `bedrock\windows`。改为在目录末尾补分隔符后再比较。
+17. **客户端检测可能卡死**：PowerShell 只读 stdout、不读 stderr，错误输出填满缓冲区会死锁；且没有超时。改为同时读取 stdout/stderr，加 20 秒超时，超时后结束进程树并报错。
+18. **版本缓存非原子写入**：直接覆盖 `links.json`，写入过程崩溃会留下半个 JSON，之后缓存也读不出来。改为写 `.tmp` 后原子替换。
+19. **ZIP 路径校验遗漏 Windows 盘符/ADS**：原逻辑只查 `..` 和根路径，`C:/...`、`file.txt:stream` 可能绕过。增加 NUL、冒号和盘符段检查。
+20. **探测结果为 null 时提示错误**：`ProbeSelectedAsync` 把 `HintSelection` 直接隐藏，用户不知道元数据获取失败。改为 null 时显示失败提示。
+21. **清单存在但主程序丢失仍显示已安装**：只读 `.pcl-bedrock.json` 就判定安装成功。改为同时检查主程序；不存在时显示“安装文件不完整”。
+22. **安装中断没有标记**：复制到一半失败会留下新旧混合目录，下次仍可能当成已安装。安装开始写 `.pcl-bedrock.installing` 标记，成功后删除；页面检测到标记直接显示不完整。
+23. **配置目录无效会打断 UI 刷新**：`Path.GetFullPath` 对非法配置抛异常，刷新按钮状态时未捕获。配置无效时记录日志并回退默认目录。
+24. **服务端可重复启动**：`StartServer` 只检查文件存在，不检查进程。增加运行中检查，避免同一目录启动多个 `bedrock_server`。
+25. **安装校验失败后重试仍用坏缓存**：SHA256/ZIP 校验失败后 `_verified` 仍指向旧文件，重试会反复失败。检测到 `InvalidDataException` 时清空 `_verified` 并删除缓存，强制重新下载。
+26. **页面卸载时提前释放取消令牌**：`Unloaded` 里 `Dispose` 了 `_metadataCts`，后台探测可能仍在使用令牌。改为只 `Cancel`，由探测方法自己释放。
+27. **平台按钮显示错位**：Windows 显示 Linux 复制命令按钮，Linux 显示启动服务端按钮。按当前平台切换两个按钮的可见性，并在没有版本时隐藏。
 
 ## 8. 验证结果
 
