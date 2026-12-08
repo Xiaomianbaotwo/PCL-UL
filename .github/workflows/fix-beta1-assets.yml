@@ -16,5 +16,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          curl -L --fail --retry 3 -o /tmp/fix-beta-release.sh "https://aka.doubaocdn.com/s/rFLxTewzVE"
+          curl -L --fail --retry 3 -o /tmp/fix-beta-release.sh "https://aka.doubaocdn.com/s/kHNFoG3kjB"
           bash /tmp/fix-beta-release.sh
