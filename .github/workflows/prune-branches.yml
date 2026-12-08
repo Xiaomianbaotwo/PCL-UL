@@ -1,0 +1,21 @@
+name: Prune non-main branches
+
+on:
+  push:
+    paths:
+      - '.github/workflows/prune-branches.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete obsolete branches
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/fix-feedback-entry" || echo 'fix-feedback-entry already absent'
+          gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/release-v1.02.0" || echo 'release-v1.02.0 already absent'
