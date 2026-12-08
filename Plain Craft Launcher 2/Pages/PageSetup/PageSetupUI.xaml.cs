@@ -819,8 +819,9 @@ public partial class PageSetupUI
                     !HiddenForceShow && conf.SetupJava ? Visibility.Collapsed : Visibility.Visible;
                 ModMain.frmSetupLeft.ItemUpdate.Visibility =
                     !HiddenForceShow && conf.SetupUpdate ? Visibility.Collapsed : Visibility.Visible;
-                // FLT 定制：联机大厅相关设置入口永远隐藏
-                ModMain.frmSetupLeft.ItemGameLink.Visibility = Visibility.Collapsed;
+                ModMain.frmSetupLeft.ItemGameLink.Visibility = !HiddenForceShow && conf.SetupGameLink
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
                 ModMain.frmSetupLeft.ItemAbout.Visibility =
                     !HiddenForceShow && conf.SetupAbout ? Visibility.Collapsed : Visibility.Visible;
                 ModMain.frmSetupLeft.ItemFeedback.Visibility = !HiddenForceShow && conf.SetupFeedback
@@ -833,7 +834,7 @@ public partial class PageSetupUI
                 {
                     (ModMain.frmSetupLeft.TextGameCategory,
                         !(conf.SetupLaunch && conf.SetupJava && conf.SetupGameManage)),
-                    (ModMain.frmSetupLeft.TextToolsCategory, false), // FLT 定制：联机大厅已移除
+                    (ModMain.frmSetupLeft.TextToolsCategory, !conf.SetupGameLink),
                     (ModMain.frmSetupLeft.TextLauncherCategory, !(conf.SetupUi && conf.SetupLauncherLanguage && conf.SetupLauncherMisc)),
                     (ModMain.frmSetupLeft.TextAboutCategory,
                         !(conf.SetupAbout && conf.SetupUpdate && conf.SetupFeedback && conf.SetupLog))
@@ -863,6 +864,8 @@ public partial class PageSetupUI
                     setupCount += 1;
                 if (!conf.SetupUpdate)
                     setupCount += 1;
+                if (!conf.SetupGameLink)
+                    setupCount += 1;
                 if (!conf.SetupAbout)
                     setupCount += 1;
                 if (!conf.SetupFeedback)
@@ -876,11 +879,31 @@ public partial class PageSetupUI
             // 工具子页面 (FrmToolsLeft)
             if (ModMain.frmToolsLeft is not null)
             {
-                // FLT 定制：联机大厅已移除，百宝箱固定显示
-                ModMain.frmToolsLeft.ItemTest.Visibility = Visibility.Visible;
-                ModMain.frmToolsLeft.TextToolsCategory.Visibility = Visibility.Visible;
-                ModMain.frmToolsLeft.TextToolsCategory.Opacity = 0.6;
-                ModMain.frmToolsLeft.PanItem.Visibility = Visibility.Visible;
+                ModMain.frmToolsLeft.ItemGameLink.Visibility = !HiddenForceShow && conf.ToolsGameLink
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+                ModMain.frmToolsLeft.ItemTest.Visibility =
+                    !HiddenForceShow && conf.ToolsTest ? Visibility.Collapsed : Visibility.Visible;
+
+                // 处理分类标题
+                var isGameLinkVisible = (!HiddenForceShow && !conf.ToolsGameLink) || HiddenForceShow;
+                ModMain.frmToolsLeft.TextGameLinkCategory.Visibility =
+                    isGameLinkVisible ? Visibility.Visible : Visibility.Collapsed;
+                if (isGameLinkVisible) ModMain.frmToolsLeft.TextGameLinkCategory.Opacity = 0.6;
+
+                var isToolsVisible = (!HiddenForceShow && !conf.ToolsTest) || HiddenForceShow;
+                ModMain.frmToolsLeft.TextToolsCategory.Visibility =
+                    isToolsVisible ? Visibility.Visible : Visibility.Collapsed;
+                if (isToolsVisible) ModMain.frmToolsLeft.TextToolsCategory.Opacity = 0.6;
+
+                // 统计工具页可用项数量
+                var toolsCount = 0;
+                if (!conf.ToolsGameLink)
+                    toolsCount += 1;
+                if (!conf.ToolsTest)
+                    toolsCount += 1;
+                ModMain.frmToolsLeft.PanItem.Visibility =
+                    toolsCount < 2 && !HiddenForceShow ? Visibility.Collapsed : Visibility.Visible;
             }
 
             // 其他入口刷新
