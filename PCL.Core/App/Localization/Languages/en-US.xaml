@@ -2782,9 +2782,9 @@
     <sys:String x:Key="Setup.Language.FormatCulture.FollowLanguage">Follow UI language</sys:String>
     <sys:String x:Key="Setup.Language.Banner.TitlePrefix">Let</sys:String>
     <sys:String x:Key="Setup.Language.Banner.TitleSuffix">Go Internationalized.</sys:String>
-    <sys:String x:Key="Setup.Language.Banner.DescriptionLine1">With the support of the community, PCL UL is entering a new chapter in its journey toward internationalization.</sys:String>
-    <sys:String x:Key="Setup.Language.Banner.DescriptionLine2">You can help shape that journey by contributing on our translation platform or submitting pull requests to our GitHub repository, making PCL UL more accessible to users around the world.</sys:String>
-    <sys:String x:Key="Setup.Language.Banner.DescriptionLine3">Thank you to everyone who contributes translations, reviews, and improvements—your support makes PCL UL better for everyone.</sys:String>
+    <sys:String x:Key="Setup.Language.Banner.DescriptionLine1">PCL UL's multilingual interface is maintained by the project maintainers.</sys:String>
+    <sys:String x:Key="Setup.Language.Banner.DescriptionLine2">Translation work is managed on Weblate. You are welcome to contribute translations and reviews; all changes are reviewed by the maintainer before merging.</sys:String>
+    <sys:String x:Key="Setup.Language.Banner.DescriptionLine3">Thank you to everyone who contributes translations, reviews, and improvements—your support helps PCL UL serve users around the world.</sys:String>
     <sys:String x:Key="Setup.Language.Banner.TranslateWebsite">Visit translation platform</sys:String>
     <sys:String x:Key="Setup.Language.Banner.SubmitPullRequest">Submit pull request</sys:String>
     <sys:String x:Key="Setup.Language.Reset.Success">Language page settings initialized!</sys:String>

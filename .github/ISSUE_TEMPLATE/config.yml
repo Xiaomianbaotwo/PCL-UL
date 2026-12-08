@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Weblate 翻译平台
+    url: https://hosted.weblate.org/projects/pcl-ul/
+    about: 直接参与翻译、校对或对单个词条提建议
+  - name: 项目主页
+    url: https://github.com/Xiaomianbaotwo/PCL-UL
+    about: 查看源码、版本发布和项目说明
