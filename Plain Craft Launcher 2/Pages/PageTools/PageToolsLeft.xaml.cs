@@ -20,10 +20,10 @@ public partial class PageToolsLeft
 
     private void PageLinkLeft_Loaded(object sender, RoutedEventArgs e)
     {
-        // FLT 定制：联机大厅已移除，工具页固定进入百宝箱
         var isHiddenPage = false;
         var hide = Config.Preference.Hide;
 
+        if (ItemGameLink.Checked && hide.ToolsGameLink) isHiddenPage = true;
         if (ItemTest.Checked && hide.ToolsTest) isHiddenPage = true;
         if (PageSetupUI.HiddenForceShow)
             isHiddenPage = false;
@@ -33,9 +33,16 @@ public partial class PageToolsLeft
         isLoad = true;
         // 刷新子页面隐藏情况
         PageSetupUI.HiddenRefresh();
-        if (isPageSwitched)
+        // 选择第一个未被禁用的子页面
+        if (isPageSwitched) 
             return;
-        ItemTest.SetChecked(true, false, false);
+        var hideCfg = Config.Preference.Hide;
+        if (!hideCfg.ToolsGameLink)
+            ItemGameLink.SetChecked(true, false, false);
+        else if (!hideCfg.ToolsTest)
+            ItemTest.SetChecked(true, false, false);
+        else
+            ItemGameLink.SetChecked(true, false, false);
     }
 
     private void PageOtherLeft_Unloaded(object sender, RoutedEventArgs e)
@@ -45,7 +52,21 @@ public partial class PageToolsLeft
 
     public void Refresh(object sender, EventArgs e)
     {
-        // FLT 定制：联机大厅已移除，工具页仅保留百宝箱，无需刷新入口
+        var button = (MyIconButton)sender;
+        if (button.Tag is null)
+            return;
+        double id = ModBase.Val(button.Tag);
+        switch (id)
+        {
+            case (double)FormMain.PageSubType.ToolsGameLink:
+            {
+                if (ModMain.frmToolsGameLink is null)
+                    ModMain.frmToolsGameLink = new PageToolsGameLink();
+                ModMain.frmToolsGameLink.Reload();
+                ItemGameLink.Checked = true;
+                break;
+            }
+        }
     }
 
     #region 页面切换
@@ -53,7 +74,7 @@ public partial class PageToolsLeft
     /// <summary>
     ///     当前页面的编号。
     /// </summary>
-    public FormMain.PageSubType pageID = FormMain.PageSubType.ToolsTest;
+    public FormMain.PageSubType pageID = FormMain.PageSubType.ToolsGameLink;
 
     /// <summary>
     ///     勾选事件改变页面。
@@ -72,7 +93,12 @@ public partial class PageToolsLeft
         var targetID = id ?? pageID;
         switch (id)
         {
-            // FLT 定制：联机大厅已移除，工具页只提供百宝箱
+            case FormMain.PageSubType.ToolsGameLink:
+            {
+                if (ModMain.frmToolsGameLink is null)
+                    ModMain.frmToolsGameLink = new PageToolsGameLink();
+                return ModMain.frmToolsGameLink;
+            }
             case FormMain.PageSubType.ToolsTest:
             {
                 if (ModMain.frmToolsTest is null)

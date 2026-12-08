@@ -25,6 +25,11 @@ public class UpdatesWrapperModel : IUpdateSource
         }
     }
 
+    /// <summary>
+    ///     当前实际提供版本信息的更新源，供需要调用源专属能力（如断点续传下载）的代码使用。
+    /// </summary>
+    public IUpdateSource? VersionSource => _versionSource;
+
     public bool IsAvailable()
     {
         return _sources.Any(x => x.IsAvailable());

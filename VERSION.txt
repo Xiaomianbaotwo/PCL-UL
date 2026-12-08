@@ -1,0 +1,27 @@
+PCL UL 1.02.1-beta.1
+
+本版本基于 PCL CE 2.15.1，主要包含以下内容：
+
+1. .NET 10 桌面运行时自动下载
+   - Tools/Bootstrapper 原生引导器，检测 Microsoft.WindowsDesktop.App 10.x。
+   - 缺失时提示用户，下载微软官方 windowsdesktop-runtime 安装包，静默安装后启动 PCL UL。
+   - 已构建 x64 与 ARM64 两个引导器。
+
+2. 更新下载断点续传与失败重试
+   - GitHub Release 更新文件优先使用 UpdateResumableDownload。
+   - 保留 .part 文件，支持多加速节点回退、Range 续传、SHA256 校验。
+   - 更新页面保留 GitHub 下载加速设置。
+
+3. 联机大厅恢复
+   - 恢复 PageToolsLeft 中的“联机 / 大厅”入口。
+   - 恢复设置页的联机设置入口与隐藏项开关。
+
+4. 外观扩展
+   - 开放 5 套已有配色：云海白、樱花粉、薄荷绿、霓虹紫、曜石黑。
+
+5. 已有功能确认
+   - 整合包拖入安装原本已经存在，本轮没有重复实现。
+
+已知限制：
+- 云主机为 Linux，无法进行 WPF 实机点按验证。
+- 更新下载、联机大厅、主题切换和 .NET 引导器仍需在 Windows 实机复验。

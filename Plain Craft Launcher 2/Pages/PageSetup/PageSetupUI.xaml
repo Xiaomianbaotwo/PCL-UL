@@ -49,8 +49,9 @@
                                 <RowDefinition Height="30" />
                                 <RowDefinition Height="30" />
                                 <RowDefinition Height="30" />
+                                <RowDefinition Height="30" />
                             </Grid.RowDefinitions>
-                            <TextBlock Grid.RowSpan="4" Grid.Column="0" VerticalAlignment="Top" HorizontalAlignment="Left"
+                            <TextBlock Grid.RowSpan="5" Grid.Column="0" VerticalAlignment="Top" HorizontalAlignment="Left"
                                        Text="{DynamicResource Setup.Ui.Theme.Title}" Margin="0,7,20,0" />
                             <!-- 蓝色系 -->
                             <local:MyRadioBox x:Name="RadioTheme0" Grid.Row="0" Grid.Column="1" Text="{DynamicResource Setup.Ui.Theme.Color.SkyBlue}" Tag="0" Check="ThemePreset_Check" />
@@ -76,6 +77,12 @@
                             <!-- PCL UL 新增：动态主题（颜色随时间变化，支持深浅模式） -->
                             <local:MyRadioBox x:Name="RadioTheme24" Grid.Row="3" Grid.Column="1" Text="{DynamicResource Setup.Ui.Theme.Color.RainbowFlow}" Tag="24" Check="ThemePreset_Check" />
                             <local:MyRadioBox x:Name="RadioTheme25" Grid.Row="3" Grid.Column="2" Text="{DynamicResource Setup.Ui.Theme.Color.SpectrumFlow}" Tag="25" Check="ThemePreset_Check" />
+                            <!-- PCL UL：开放 5 套 PCL.FLT 配色（代码已有，之前入口未显示） -->
+                            <local:MyRadioBox x:Name="RadioTheme18" Grid.Row="3" Grid.Column="3" Text="{DynamicResource Setup.Ui.Theme.Color.CloudWhite}" Tag="18" Check="ThemePreset_Check" />
+                            <local:MyRadioBox x:Name="RadioTheme19" Grid.Row="3" Grid.Column="4" Text="{DynamicResource Setup.Ui.Theme.Color.SakuraPink}" Tag="19" Check="ThemePreset_Check" />
+                            <local:MyRadioBox x:Name="RadioTheme20" Grid.Row="3" Grid.Column="5" Text="{DynamicResource Setup.Ui.Theme.Color.MintGreen}" Tag="20" Check="ThemePreset_Check" />
+                            <local:MyRadioBox x:Name="RadioTheme21" Grid.Row="3" Grid.Column="6" Text="{DynamicResource Setup.Ui.Theme.Color.NeonPurple}" Tag="21" Check="ThemePreset_Check" />
+                            <local:MyRadioBox x:Name="RadioTheme22" Grid.Row="4" Grid.Column="1" Text="{DynamicResource Setup.Ui.Theme.Color.ObsidianBlack}" Tag="22" Check="ThemePreset_Check" />
                         </Grid>
                         <!-- PCL UL：把原版的「明暗模式（浅色/深色/跟随系统）」放回主题区；亮色/暗色分色下拉仍隐藏，配色由主题预设统一写入 -->
                         <Grid x:Name="PanAdvancedColor" Height="28" Margin="0,0,0,7">
@@ -469,7 +476,7 @@
                                           Text="{DynamicResource Setup.Ui.FeatureHide.Item.Log}" x:Name="CheckHiddenSetupLog" Tag="UiHiddenSetupLog"
                                           Change="CheckBoxChange" />
                         <TextBlock Grid.Row="4" VerticalAlignment="Center" HorizontalAlignment="Left" Text="{DynamicResource Setup.Ui.FeatureHide.SubTools}" />
-                        <local:MyCheckBox Height="22" VerticalAlignment="Center" Grid.Row="4" Grid.Column="2" Text="{DynamicResource Setup.Ui.FeatureHide.Item.Lobby}" x:Name="CheckHiddenToolsGameLink" Tag="UiHiddenToolsGameLink" Change="CheckBoxChange" Visibility="Collapsed"/>
+                        <local:MyCheckBox Height="22" VerticalAlignment="Center" Grid.Row="4" Grid.Column="2" Text="{DynamicResource Setup.Ui.FeatureHide.Item.Lobby}" x:Name="CheckHiddenToolsGameLink" Tag="UiHiddenToolsGameLink" Change="CheckBoxChange"/>
                         <local:MyCheckBox Height="22" VerticalAlignment="Center" Grid.Row="4" Grid.Column="3" Text="{DynamicResource Setup.Ui.FeatureHide.Item.Toolbox}" x:Name="CheckHiddenToolsTest" Tag="UiHiddenToolsTest" Change="CheckBoxChange"/>
                         <TextBlock Grid.Row="5" VerticalAlignment="Center" HorizontalAlignment="Left" Text="{DynamicResource Setup.Ui.FeatureHide.SubInstance}" />
                         <local:MyCheckBox Height="22" VerticalAlignment="Center" Grid.Row="5" Grid.Column="2" Text="{DynamicResource Setup.Ui.FeatureHide.Item.Edit}"
