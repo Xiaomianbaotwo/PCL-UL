@@ -1,0 +1,26 @@
+name: Normalize beta release title
+
+on:
+  push:
+    paths:
+      - .github/workflows/normalize-beta-release-title.yml
+
+permissions:
+  contents: write
+
+jobs:
+  normalize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Normalize old beta release
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { owner, repo } = context.repo;
+            const releaseId = 471129390;
+            const current = await github.rest.repos.getRelease({ owner, repo, release_id: releaseId });
+            const name = 'PCL UL 1.00.0-beta.1';
+            const body = current.data.body.replace('## PCL UL Beta 1.00.0-beta.1 · 2026-12-06', '## PCL UL 1.00.0-beta.1 · 2026-12-06');
+            await github.rest.repos.updateRelease({ owner, repo, release_id: releaseId, name, body });
+            console.log(`updated ${releaseId} -> ${name}`);
