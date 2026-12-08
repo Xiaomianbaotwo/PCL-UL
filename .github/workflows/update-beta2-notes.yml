@@ -21,7 +21,7 @@ jobs:
         run: |
           set -euo pipefail
           curl --http1.1 -L --fail --retry 5 --retry-delay 5 -o 'docs/Bedrock下载实现-1.02.1-beta.2.md' 'https://aka.doubaocdn.com/s/2XCl9hRe7S'
-          curl --http1.1 -L --fail --retry 5 --retry-delay 5 -o 'docs/版本说明-v1.02.1-beta.2.md' 'https://aka.doubaocdn.com/s/psd2xnuNvN'
+          curl --http1.1 -L --fail --retry 5 --retry-delay 5 -o 'docs/版本说明-v1.02.1-beta.2.md' 'https://aka.doubaocdn.com/s/oU01izMJjV'
           curl --http1.1 -L --fail --retry 5 --retry-delay 5 -o VERSION.txt 'https://aka.doubaocdn.com/s/kIDd7OSJSJ'
 
       - name: Commit docs and move tag
@@ -33,7 +33,7 @@ jobs:
           git config user.email '3605740274@qq.com'
           git add docs VERSION.txt
           if ! git diff --cached --quiet; then
-            git commit -m 'Update beta.2 notes to 27 fixes'
+            git commit -m 'Align beta.2 release notes with beta.1 format'
             git push origin HEAD:main
           fi
           git tag -f v1.02.1-beta.2 HEAD
