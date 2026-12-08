@@ -1,0 +1,63 @@
+name: Apply feedback update
+
+on:
+  push:
+    paths:
+      - .github/workflows/apply-feedback-update.yml
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download update package
+        run: |
+          curl -L --fail --retry 3 -o /tmp/update.zip "https://aka.doubaocdn.com/s/mPj52yx8FK"
+          rm -rf /tmp/update
+          mkdir -p /tmp/update
+          unzip -q /tmp/update.zip -d /tmp/update
+
+      - name: Apply files
+        run: |
+          cp -a /tmp/update/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            PCL.Core/App/Localization/Languages/zh-CN.xaml \
+            PCL.Core/App/Localization/Languages/zh-TW.xaml \
+            PCL.Core/App/Localization/Languages/en-US.xaml \
+            PCL.Core/App/Localization/Languages/en-GB.xaml \
+            "Plain Craft Launcher 2/FormMain.xaml.cs" \
+            "Plain Craft Launcher 2/Modules/Base/ModBase.cs" \
+            "Plain Craft Launcher 2/Pages/PageSetup/PageSetupFeedback.xaml.cs" \
+            "Plain Craft Launcher 2/Pages/PageSetup/PageSetupLauncherLanguage.xaml" \
+            "Plain Craft Launcher 2/Pages/PageSetup/PageSetupLeft.xaml.cs" \
+            .github/ISSUE_TEMPLATE
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Update language card and feedback page"
+          git push origin HEAD:main
+
+      - name: Create feedback status labels
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create "status:processing" --color "FBCA04" --description "正在处理" || true
+          gh label create "status:waiting-process" --color "FBCA04" --description "等待处理" || true
+          gh label create "status:waiting" --color "FBCA04" --description "等待中" || true
+          gh label create "status:paused" --color "6E7781" --description "已暂停" || true
+          gh label create "status:up-next" --color "0E8A16" --description "接下来处理" || true
+          gh label create "status:completed" --color "0E8A16" --description "已完成" || true
+          gh label create "status:declined" --color "B60204" --description "已拒绝" || true
+          gh label create "status:ignored" --color "6E7781" --description "已忽略" || true
+          gh label create "status:duplicate" --color "6E7781" --description "重复反馈" || true
