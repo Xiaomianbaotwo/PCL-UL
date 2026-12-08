@@ -1,0 +1,67 @@
+name: Apply PCL UL 1.02.1-beta.2 source and release
+
+on:
+  push:
+    paths:
+      - '.github/workflows/apply-beta2-release.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Apply source archive
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 -o /tmp/pclul-source.zip 'https://aka.doubaocdn.com/s/OICXUFDumb'
+          rm -rf /tmp/pclul-source
+          mkdir -p /tmp/pclul-source
+          unzip -q /tmp/pclul-source.zip -d /tmp/pclul-source
+          SRC=$(find /tmp/pclul-source -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          test -n "$SRC"
+          rsync -a --exclude='.git' --exclude='.github' "$SRC"/ ./
+
+      - name: Commit source
+        run: |
+          set -euo pipefail
+          git config user.name 'XiaoMianbao'
+          git config user.email '3605740274@qq.com'
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m 'Add Bedrock server download for 1.02.1-beta.2'
+            git push origin HEAD:main
+          fi
+
+      - name: Download release assets
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets
+          curl -L --fail --retry 3 -o release-assets/PCL2-UL-Beta-x64.exe 'https://aka.doubaocdn.com/s/KCUzFqAqzv'
+          curl -L --fail --retry 3 -o release-assets/PCL2-UL-Beta-ARM64.exe 'https://aka.doubaocdn.com/s/EJkuS4leUF'
+          curl -L --fail --retry 3 -o release-assets/PCL2-UL-Beta-x64-With.NET.exe 'https://aka.doubaocdn.com/s/a3KwAaYqWC'
+          curl -L --fail --retry 3 -o release-assets/PCL2-UL-Beta-ARM64-With.NET.exe 'https://aka.doubaocdn.com/s/ZQi36hEnIH'
+          ls -lh release-assets
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release delete v1.02.1-beta.2 --yes || true
+          git tag -f v1.02.1-beta.2
+          git push origin v1.02.1-beta.2 --force
+          gh release create v1.02.1-beta.2 \
+            --title 'PCL UL 1.02.1-beta.2' \
+            --prerelease \
+            --notes-file 'docs/版本说明-v1.02.1-beta.2.md' \
+            release-assets/PCL2-UL-Beta-x64.exe \
+            release-assets/PCL2-UL-Beta-ARM64.exe \
+            release-assets/PCL2-UL-Beta-x64-With.NET.exe \
+            release-assets/PCL2-UL-Beta-ARM64-With.NET.exe
