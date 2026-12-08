@@ -1,5 +1,6 @@
 name: 优化建议
 description: 对已有功能提出小幅度优化或改进建议
+labels: ["status:waiting"]
 title: "[建议] "
 body:
   - type: checkboxes
