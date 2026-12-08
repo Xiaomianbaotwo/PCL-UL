@@ -1,0 +1,65 @@
+name: Apply PCL UL beta1 source
+
+on:
+  push:
+    paths:
+      - .github/workflows/apply-beta1-source.yml
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Download update package
+        run: |
+          curl -L --fail --retry 3 -o /tmp/update.zip "https://aka.doubaocdn.com/s/l1HbAOUTdz"
+          rm -rf /tmp/update
+          mkdir -p /tmp/update
+          unzip -q /tmp/update.zip -d /tmp/update
+          test -f /tmp/update/VERSION.txt
+          test -f /tmp/update/Tools/Bootstrapper/bootstrap.c
+
+      - name: Apply files
+        run: |
+          cp -a /tmp/update/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Upload PCL UL 1.02.1-beta.1 source"
+          git push origin HEAD:main
+
+      - name: Normalize release titles
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { owner, repo } = context.repo;
+            const targets = [
+              { id: 473851295, name: 'PCL UL 1.02.0' },
+              { id: 471213666, name: 'PCL UL 1.01.0' },
+              { id: 471129390, name: 'PCL UL Beta 1.00.0-beta.1' }
+            ];
+            for (const t of targets) {
+              try {
+                const current = await github.rest.repos.getRelease({ owner, repo, release_id: t.id });
+                const body = t.id === 471129390
+                  ? current.data.body.replace('## PCL UL 1.00.0-beta.1 · 2026-12-06', '## PCL UL Beta 1.00.0-beta.1 · 2026-12-06')
+                  : current.data.body;
+                await github.rest.repos.updateRelease({ owner, repo, release_id: t.id, name: t.name, body });
+                console.log(`updated ${t.id} -> ${t.name}`);
+              } catch (error) {
+                core.setFailed(`failed ${t.id}: ${error.status} ${error.message}`);
+              }
+            }
