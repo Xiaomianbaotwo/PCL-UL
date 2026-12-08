@@ -1,0 +1,40 @@
+name: Minecraft 崩溃
+description: PCL UL 提示“Minecraft 出现错误”，或游戏启动后崩溃
+title: "[崩溃] "
+body:
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 检查项
+      description: 请逐项确认后再提交。
+      options:
+        - label: 我已尝试用 HMCL 启动同一实例，HMCL 没有问题；如果 HMCL 也无法启动，通常不是 PCL UL 导致的问题。
+          required: true
+        - label: 我已在 Issues 页面搜索，确认这个崩溃没有被提交过。
+          required: true
+        - label: 我确认正在使用当前更新通道的最新版 PCL UL。
+          required: true
+        - label: 我会附上 PCL UL 错误报告或日志，而不是只写“游戏崩溃了”。
+          required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 描述
+      description: 详细描述崩溃时的表现，包括游戏版本、加载器和整合包。
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: PCL UL 错误报告、日志与附件
+      description: 崩溃时选择“导出错误报告”；如果没有，请不要关闭启动器，使用“设置 → 查看日志 → 导出日志”导出压缩包并拖到这里。
+      placeholder: 把错误报告、日志压缩包和截图直接拖进这个输入框。
+    validations:
+      required: true
+  - type: textarea
+    id: hmcl
+    attributes:
+      label: HMCL 启动脚本（可选）
+      description: 在 HMCL 中进入实例列表，点版本右侧三个点，选择“生成启动脚本”，把脚本拖到这里。
+    validations:
+      required: false

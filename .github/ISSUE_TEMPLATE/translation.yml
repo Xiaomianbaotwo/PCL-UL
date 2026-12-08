@@ -1,0 +1,76 @@
+name: 翻译反馈
+description: 报告翻译缺失、错译、术语不统一或界面显示问题
+title: "[翻译] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。翻译建议会先由维护者审核，再合并到对应语言文件。
+        如果只是建议某个词的译法，也可以直接在 Weblate 对应词条下留言。
+  - type: dropdown
+    id: language
+    attributes:
+      label: 语言
+      options:
+        - 简体中文
+        - 繁體中文
+        - English (US)
+        - English (UK)
+        - 日本語
+        - Français
+        - Español
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: 页面或位置
+      description: 例如“设置 → 启动器 → 语言”“主界面 → 版本选择”
+      placeholder: 设置 → 启动器 → 语言
+    validations:
+      required: true
+  - type: input
+    id: key
+    attributes:
+      label: 词条 key（可选）
+      description: 如果知道 XAML 里的 key，请填写；不知道可以留空
+      placeholder: Setup.Language.Banner.DescriptionLine2
+    validations:
+      required: false
+  - type: textarea
+    id: current
+    attributes:
+      label: 当前显示
+      description: 贴出界面上实际看到的文字
+      placeholder: 当前显示的原文
+    validations:
+      required: true
+  - type: textarea
+    id: suggested
+    attributes:
+      label: 建议译文
+      description: 你建议改成什么；如果只是报告问题，可以留空
+      placeholder: 建议的译文
+    validations:
+      required: false
+  - type: textarea
+    id: reason
+    attributes:
+      label: 原因或说明
+      description: 例如术语不统一、语气不合适、超出按钮、缺字
+    validations:
+      required: false
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: 截图
+      description: 可直接把截图拖进输入框
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: 启动器版本
+      placeholder: v1.02.0
+    validations:
+      required: true

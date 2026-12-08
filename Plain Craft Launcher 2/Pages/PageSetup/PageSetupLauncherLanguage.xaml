@@ -153,11 +153,27 @@
                                         Text="{DynamicResource Setup.Language.Banner.DescriptionLine3}"
                                         TextWrapping="Wrap" />
                                 </StackPanel>
+
+                                <StackPanel
+                                    Grid.Row="2"
+                                    Margin="0,10,0,0"
+                                    HorizontalAlignment="Right"
+                                    Orientation="Horizontal">
+
+                                    <local:MyIconTextButton
+                                        x:Name="BtnTranslateWebsite"
+                                        Margin="0,0,7,0"
+                                        Text="{DynamicResource Setup.Language.Banner.TranslateWebsite}"
+                                        SvgIcon="lucide/globe"
+                                        ColorType="Highlight"
+                                        local:CustomEventService.EventType="OpenUrl"
+                                        local:CustomEventService.EventData="https://hosted.weblate.org/projects/pcl-ul/" />
+                                </StackPanel>
                             </Grid>
                         </Grid>
                     </coreControls:BlurBorder>
 
-                    <!-- 【修改】PCL UL：移除“前往翻译平台”与“提交 Pull Request”两个按钮 -->
+                    <!-- 【修改】PCL UL：保留“前往翻译平台”入口，移除“提交 Pull Request”按钮 -->
                 </StackPanel>
             </local:MyCard>
         </StackPanel>

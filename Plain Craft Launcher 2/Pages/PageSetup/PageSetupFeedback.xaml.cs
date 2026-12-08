@@ -9,35 +9,33 @@ namespace PCL;
 
 public partial class PageSetupFeedback
 {
-    public enum TagId : long
-    {
-        Processing = 6820804544L,
-        WaitingProcess = 6820804546L,
-        Completed = 6820804547L,
-        Decline = 6820804539L,
-        Ignored = 8064650117L,
-        Duplicate = 6820804541L,
-        Wait = 8743070786L,
-        Pause = 8558220235L,
-        Upnext = 8550609020L
-    }
+    private const string TagProcessing = "status:processing";
+    private const string TagWaitingProcess = "status:waiting-process";
+    private const string TagWait = "status:waiting";
+    private const string TagPause = "status:paused";
+    private const string TagUpnext = "status:up-next";
+    private const string TagCompleted = "status:completed";
+    private const string TagDecline = "status:declined";
+    private const string TagIgnored = "status:ignored";
+    private const string TagDuplicate = "status:duplicate";
 
     private bool _isLoaded;
 
     public ModLoader.LoaderTask<bool, List<Feedback>> Loader;
 
-    private static readonly Dictionary<string, (Func<PageSetupFeedback, StackPanel> Panel, string Icon)> TagMap = new()
-    {
-        [((long)TagId.Processing).ToString()] = (p => p.PanListProcessing, "Blocks/CommandBlock.png"),
-        [((long)TagId.WaitingProcess).ToString()] = (p => p.PanListWaitingProcess, "Blocks/RedstoneBlock.png"),
-        [((long)TagId.Wait).ToString()] = (p => p.PanListWait, "Blocks/Anvil.png"),
-        [((long)TagId.Pause).ToString()] = (p => p.PanListPause, "Blocks/RedstoneLampOff.png"),
-        [((long)TagId.Upnext).ToString()] = (p => p.PanListUpnext, "Blocks/RedstoneLampOn.png"),
-        [((long)TagId.Completed).ToString()] = (p => p.PanListCompleted, "Blocks/Grass.png"),
-        [((long)TagId.Decline).ToString()] = (p => p.PanListDecline, "Blocks/CobbleStone.png"),
-        [((long)TagId.Ignored).ToString()] = (p => p.PanListIgnored, "Blocks/CobbleStone.png"),
-        [((long)TagId.Duplicate).ToString()] = (p => p.PanListDuplicate, "Blocks/CobbleStone.png"),
-    };
+    private static readonly Dictionary<string, (Func<PageSetupFeedback, StackPanel> Panel, string Icon)> TagMap =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            [TagProcessing] = (p => p.PanListProcessing, "Blocks/CommandBlock.png"),
+            [TagWaitingProcess] = (p => p.PanListWaitingProcess, "Blocks/RedstoneBlock.png"),
+            [TagWait] = (p => p.PanListWait, "Blocks/Anvil.png"),
+            [TagPause] = (p => p.PanListPause, "Blocks/RedstoneLampOff.png"),
+            [TagUpnext] = (p => p.PanListUpnext, "Blocks/RedstoneLampOn.png"),
+            [TagCompleted] = (p => p.PanListCompleted, "Blocks/Grass.png"),
+            [TagDecline] = (p => p.PanListDecline, "Blocks/CobbleStone.png"),
+            [TagIgnored] = (p => p.PanListIgnored, "Blocks/CobbleStone.png"),
+            [TagDuplicate] = (p => p.PanListDuplicate, "Blocks/CobbleStone.png")
+        };
 
     public PageSetupFeedback()
     {
@@ -60,7 +58,7 @@ public partial class PageSetupFeedback
     public void FeedbackListGet(ModLoader.LoaderTask<bool, List<Feedback>> task)
     {
         var list = Requester.FetchJson(
-            "https://api.github.com/repos/PCL-Community/PCL2-CE/issues?state=all&sort=created&per_page=200",
+            "https://api.github.com/repos/Xiaomianbaotwo/PCL-UL/issues?state=all&sort=created&per_page=200",
             new RequestParam
             {
                 Retries = 3,
@@ -91,8 +89,8 @@ public partial class PageSetupFeedback
 
             if (issue["labels"] is JsonArray thisTags)
                 foreach (var thisTag in thisTags)
-                    if (thisTag is JsonObject tagObj)
-                        item.Tags.Add(tagObj["id"]!.ToString());
+                    if (thisTag is JsonObject tagObj && tagObj["name"] is not null)
+                        item.Tags.Add(tagObj["name"]!.ToString().Trim());
 
             res.Add(item);
         }
@@ -152,12 +150,9 @@ public partial class PageSetupFeedback
 
         foreach (var item in Loader.output)
         {
-            var tag = item.Tags.Find(TagMap.ContainsKey);
-            if (tag is not null)
-            {
-                var (panel, icon) = TagMap[tag];
-                panel(this).Children.Add(CreateFeedbackItem(item, icon));
-            }
+            var tag = item.Tags.Find(TagMap.ContainsKey) ?? GetFallbackTag(item);
+            var (panel, icon) = TagMap[tag];
+            panel(this).Children.Add(CreateFeedbackItem(item, icon));
         }
 
         SetPanelVisibility(PanListProcessing, PanContentProcessing);
@@ -169,6 +164,20 @@ public partial class PageSetupFeedback
         SetPanelVisibility(PanListDecline, PanContentDecline);
         SetPanelVisibility(PanListIgnored, PanContentIgnored);
         SetPanelVisibility(PanListDuplicate, PanContentDuplicate);
+    }
+
+    private static string GetFallbackTag(Feedback item)
+    {
+        if (!string.Equals(item.State, "closed", StringComparison.OrdinalIgnoreCase))
+            return TagWait;
+
+        return item.StateReason switch
+        {
+            "completed" => TagCompleted,
+            "duplicate" => TagDuplicate,
+            "not_planned" => TagDecline,
+            _ => TagDecline
+        };
     }
 
     private void Feedback_Click(object sender, MouseButtonEventArgs e)
@@ -188,6 +197,10 @@ public partial class PageSetupFeedback
         public string Content { get; init; } = string.Empty;
         [JsonPropertyName("html_url")]
         public string Url { get; init; } = string.Empty;
+        [JsonPropertyName("state")]
+        public string State { get; init; } = string.Empty;
+        [JsonPropertyName("state_reason")]
+        public string? StateReason { get; init; }
         [JsonIgnore]
         public string Id { get; set; } = string.Empty;
         public List<string> Tags { get; } = new();
