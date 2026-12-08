@@ -1,0 +1,73 @@
+name: Create PCL UL beta1 release
+
+on:
+  push:
+    paths:
+      - .github/workflows/create-beta1-release.yml
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Download release assets
+        run: |
+          curl -L --fail --retry 3 -o PCL-UL-1.02.1-beta.1.zip "https://aka.doubaocdn.com/s/cAU2XVGzzp"
+          curl -L --fail --retry 3 -o PCL2-UL-Release-x64.exe "https://aka.doubaocdn.com/s/Kyke2WBSm9"
+          curl -L --fail --retry 3 -o PCL2-UL-Release-ARM64.exe "https://aka.doubaocdn.com/s/Cnlbvg1VUo"
+          ls -lh PCL-UL-1.02.1-beta.1.zip PCL2-UL-Release-x64.exe PCL2-UL-Release-ARM64.exe
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.02.1-beta.1
+          name: PCL UL 1.02.1-beta.1
+          prerelease: true
+          make_latest: false
+          body: |
+            PCL UL 1.02.1-beta.1 是首个 Beta.1 收尾版本。本版补齐 .NET 运行环境、更新下载、联机入口、主题与反馈链路，并修正收尾阶段发现的问题。
+
+            ## 新功能与改动
+
+            - *.NET*: 新增 .NET 10 桌面运行时自动下载引导器，检测到缺失时下载微软官方安装包并静默安装，安装后启动 PCL UL。
+            - *update*: GitHub Release 更新下载支持断点续传与失败重试，保留 `.part` 文件，支持多加速节点回退、Range 校验和 SHA256 校验。
+            - *link*: 恢复“联机 / 大厅”入口，恢复设置页的联机设置与隐藏开关。
+            - *theme*: 开放 5 套已有配色：云海白、樱花粉、薄荷绿、霓虹紫、曜石黑。
+            - *feedback*: 反馈页接入 PCL UL 自己的 GitHub Issues，状态标签与新建反馈入口可用。
+            - *update*: 更新页加入 5 个 GitHub 加速预设，并支持自定义加速地址。
+
+            ## 已修复
+
+            - 删除反馈入口的旧拦截逻辑，反馈页恢复可点。
+            - 断点续传校验服务器返回的 Range 起点，避免把错误字节追加进 `.part`。
+            - 无 SHA256 时仍检查更新文件大小，避免旧文件被误判为完整包。
+            - 引导器创建目录失败不再静默忽略。
+            - 引导器构建脚本把主程序和输出路径转为绝对路径，修复相对路径失效。
+            - 设置页补算联机入口的可用项统计，避免面板被误隐藏。
+            - 移除联机隐藏开关的强制折叠，恢复用户控制。
+            - 修正 5 套主题的网格列数与行数，主题可正常显示。
+
+            ## 资产
+
+            - `PCL-UL-1.02.1-beta.1.zip`：完整源码包，包含 `Tools/Bootstrapper`、版本备注和修复报告。
+            - `PCL2-UL-Release-x64.exe`：Windows x64 精简版引导器。
+            - `PCL2-UL-Release-ARM64.exe`：Windows on ARM 精简版引导器。
+
+            ## 已知限制
+
+            - 云主机为 Linux，WPF 界面未在 Windows 实机点按验证。
+            - 联机大厅依赖 EasyTier/联机服务可用性，未做真实房间创建与加入测试。
+            - 更新断点续传未对真实 GitHub Release 大文件做中断恢复测试。
+            - .NET 引导器未在干净 Windows 环境验证“缺运行时 → 下载 → 安装 → 启动”全流程。
+          files: |
+            PCL-UL-1.02.1-beta.1.zip
+            PCL2-UL-Release-x64.exe
+            PCL2-UL-Release-ARM64.exe
