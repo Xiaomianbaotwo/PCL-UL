@@ -3728,4 +3728,21 @@
 
     <sys:String x:Key="Region.Feature.Restricted">Minecraft 下载、补全与整合包安装功能在你所在的国家或地区不可用。</sys:String>
     <sys:String x:Key="Region.Feature.Unknown">无法获取区域信息，暂时无法使用 Minecraft 下载、补全与整合包安装功能。</sys:String>
+
+    <!-- PCL UL：更新加速与反馈页 -->
+    <sys:String x:Key="Setup.Update.Acceleration.Title">GitHub 下载加速</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Description">更新文件来自 GitHub Release。中国大陆直连可能很慢或中断，可选择一个公共加速节点；这些节点只转发公开文件，不会接触你的账号或 Token。下载会按“当前选择 → 直连 → 其他预设”的顺序自动回退。</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Auto">自动选择（依次尝试所有预设）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.Ghfast">ghfast.top（全球 CDN）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyCom">gh-proxy.com（GH-Proxy）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyNet">ghproxy.net（日本大阪）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyOrg">gh-proxy.org（GH-Proxy 备用）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyImciel">ghproxy.imciel.com（公共节点）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Direct">直连 GitHub（不用加速）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Custom">自定义加速前缀</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.CustomHint">只填前缀，例如 https://ghfast.top/；也可以填写含 {url} 的模板。留空时会自动回退到直连。</sys:String>
+    <sys:String x:Key="Setup.Feedback.Submit.New">新反馈</sys:String>
+    <sys:String x:Key="Setup.Feedback.Submit.Refresh">刷新列表</sys:String>
+    <sys:String x:Key="Setup.Feedback.Count">共 {0} 条反馈</sys:String>
+    <sys:String x:Key="Setup.Feedback.Empty">还没有反馈。点击上方“新反馈”提交第一条。</sys:String>
 </ResourceDictionary>

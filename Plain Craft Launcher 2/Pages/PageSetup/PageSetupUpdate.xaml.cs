@@ -25,6 +25,9 @@ public partial class PageSetupUpdate
 
         ComboSystemUpdateChannel.SelectedIndex = (int)Config.Update.UpdateChannel;
         ComboSystemUpdateMode.SelectedIndex = (int)Config.Update.UpdateMode;
+        ComboUpdateAcceleration.SelectedIndex = (int)Config.Update.AccelerationPreset;
+        TextAccelerationCustom.Text = Config.Update.AccelerationCustomUrl;
+        UpdateAccelerationCustomVisibility();
 
         TextCurrentVersion.Text = "PCL UL " + VersionNameFormat(ModBase.versionBaseName);
         ModAnimation.AniControlEnabled -= 1;
@@ -63,16 +66,6 @@ public partial class PageSetupUpdate
 
     public async void CheckUpdate()
     {
-        // PCL UL：定制版本没有官方更新源，避免误连 PCL-CE 更新导致被覆盖
-        if (Basics.Metadata.Name.Contains("UL", StringComparison.OrdinalIgnoreCase))
-        {
-            CardUpdate.Visibility = Visibility.Collapsed;
-            CardCheck.Visibility = Visibility.Visible;
-            TextCurrentDesc.Text = Lang.Text("Setup.Update.FltCustom.Message");
-            BtnCheckAgain.IsEnabled = false;
-            return;
-        }
-
         ModBase.Log("[Update] 开始检查更新");
         CardUpdate.Visibility = Visibility.Collapsed;
         CardCheck.Visibility = Visibility.Visible;
@@ -282,6 +275,29 @@ public partial class PageSetupUpdate
     private void BtnCheckAgain_OnClick(object sender, MouseButtonEventArgs e)
     {
         CheckUpdate();
+    }
+
+    private void ComboUpdateAcceleration_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ModAnimation.AniControlEnabled != 0)
+            return;
+
+        Config.Update.AccelerationPreset = (UpdateAccelerationPreset)ComboUpdateAcceleration.SelectedIndex;
+        UpdateAccelerationCustomVisibility();
+    }
+
+    private void TextAccelerationCustom_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (ModAnimation.AniControlEnabled == 0)
+            Config.Update.AccelerationCustomUrl = TextAccelerationCustom.Text.Trim();
+    }
+
+    private void UpdateAccelerationCustomVisibility()
+    {
+        TextAccelerationCustom.Visibility =
+            Config.Update.AccelerationPreset == UpdateAccelerationPreset.Custom
+                ? Visibility.Visible
+                : Visibility.Collapsed;
     }
 
     private enum UpdateStatus

@@ -3573,18 +3573,15 @@ public static class ModBase
     public static bool CanFeedback(bool showHint)
     {
         var stat = UpdateManager.GetVersionStatus();
-        if (stat == UpdateEnums.VersionStatus.Latest) return true;
+        if (stat is UpdateEnums.VersionStatus.Latest or UpdateEnums.VersionStatus.Unknown)
+            return true;
 
         if (!showHint) return false;
 
         if (ModMain.MyMsgBox(
-                stat == UpdateEnums.VersionStatus.NotLatest
-                    ? Lang.Text("Setup.Feedback.Unavailable.NotLatest.Message")
-                    : Lang.Text("Setup.Feedback.Unavailable.CheckFailed.Message"),
+                Lang.Text("Setup.Feedback.Unavailable.NotLatest.Message"),
                 Lang.Text("Setup.Feedback.Unavailable.Title"),
-                stat == UpdateEnums.VersionStatus.NotLatest
-                    ? Lang.Text("Setup.Feedback.Unavailable.NotLatest.Action")
-                    : Lang.Text("Setup.Feedback.Unavailable.CheckFailed.Action"),
+                Lang.Text("Setup.Feedback.Unavailable.NotLatest.Action"),
                 Lang.Text("Common.Action.Cancel")) == 1)
             ModMain.frmMain.PageChange(FormMain.PageType.Setup, FormMain.PageSubType.SetupUpdate);
 

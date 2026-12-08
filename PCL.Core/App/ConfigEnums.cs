@@ -82,6 +82,21 @@ public enum UpdateChannel
 }
 
 /// <summary>
+/// 更新下载加速预设。
+/// </summary>
+public enum UpdateAccelerationPreset
+{
+    Auto = 0,
+    Ghfast = 1,
+    GhProxyCom = 2,
+    GhProxyNet = 3,
+    GhProxyOrg = 4,
+    GhProxyImciel = 5,
+    Direct = 6,
+    Custom = 7
+}
+
+/// <summary>
 /// 游戏窗口大小模式
 /// </summary>
 public enum GameWindowSizeMode

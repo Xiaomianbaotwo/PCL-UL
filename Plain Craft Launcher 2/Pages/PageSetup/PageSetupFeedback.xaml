@@ -10,17 +10,25 @@
                     <TextBlock
                         Text="{DynamicResource Setup.Feedback.Submit.Description}"
                         TextWrapping="Wrap" />
+                    <TextBlock x:Name="TextFeedbackCount" Margin="0,8,0,0" Opacity="0.7" TextWrapping="Wrap" />
                     <Grid Margin="0,15,0,0" Height="35">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
                             <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
                             <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
-                            <ColumnDefinition Width="Auto" SharedSizeGroup="Button" />
                         </Grid.ColumnDefinitions>
-                        <local:MyButton x:Name="BtnManageOpen" Grid.Column="0" MinWidth="140" Text="{DynamicResource Setup.Feedback.Submit.Open}"
-                                        Padding="13,0" Margin="0,0,20,0" HorizontalAlignment="Left"
-                                        ColorType="Highlight" Click="Feedback_Click" />
+                        <local:MyButton x:Name="BtnFeedbackNew" Grid.Column="0" MinWidth="120" Text="{DynamicResource Setup.Feedback.Submit.New}"
+                                        Padding="13,0" Margin="0,0,12,0" HorizontalAlignment="Left"
+                                        ColorType="Highlight" Click="FeedbackNew_Click" />
+                        <local:MyButton x:Name="BtnFeedbackRefresh" Grid.Column="1" MinWidth="120" Text="{DynamicResource Setup.Feedback.Submit.Refresh}"
+                                        Padding="13,0" Margin="0,0,12,0" HorizontalAlignment="Left"
+                                        ColorType="Normal" Click="FeedbackRefresh_Click" />
+                        <local:MyButton x:Name="BtnManageOpen" Grid.Column="2" MinWidth="140" Text="{DynamicResource Setup.Feedback.Submit.Open}"
+                                        Padding="13,0" HorizontalAlignment="Left"
+                                        ColorType="Normal" Click="Feedback_Click" />
                     </Grid>
+                    <TextBlock x:Name="TextFeedbackEmpty" Text="{DynamicResource Setup.Feedback.Empty}"
+                               TextWrapping="Wrap" Margin="0,18,0,0" Visibility="Collapsed" />
                 </StackPanel>
             </local:MyCard>
             <StackPanel x:Name="PanContent" Margin="0,15,0,0">

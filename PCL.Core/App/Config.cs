@@ -133,6 +133,16 @@ public static partial class Config
         /// Mirror 酱 CDK。
         /// </summary>
         [ConfigItem<string>("SystemMirrorChyanKey", "", ConfigSource.SharedEncrypt)] public partial string MirrorChyanKey { get; set; }
+
+        /// <summary>
+        /// GitHub 更新下载的加速预设。
+        /// </summary>
+        [ConfigItem<UpdateAccelerationPreset>("SystemUpdateAccelerationPreset", UpdateAccelerationPreset.Auto, ConfigSource.Local)] public partial UpdateAccelerationPreset AccelerationPreset { get; set; }
+
+        /// <summary>
+        /// 自定义 GitHub 加速前缀；支持直接填前缀，也支持含 {url} 的模板。
+        /// </summary>
+        [ConfigItem<string>("SystemUpdateAccelerationCustomUrl", "", ConfigSource.Local)] public partial string AccelerationCustomUrl { get; set; }
     }
 
     /// <summary>

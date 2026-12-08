@@ -57,6 +57,27 @@
                     </Grid>
                 </StackPanel>
             </local:MyCard>
+            <local:MyCard Title="{DynamicResource Setup.Update.Acceleration.Title}" Margin="0,0,0,15" CanSwap="True">
+                <StackPanel Margin="20,40,20,20">
+                    <TextBlock Text="{DynamicResource Setup.Update.Acceleration.Description}" TextWrapping="Wrap" />
+                    <local:MyComboBox x:Name="ComboUpdateAcceleration" Margin="0,14,0,0"
+                                      SelectionChanged="ComboUpdateAcceleration_SelectionChanged">
+                        <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Acceleration.Auto}" />
+                        <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Acceleration.Preset.Ghfast}" />
+                        <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Acceleration.Preset.GhProxyCom}" />
+                        <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Acceleration.Preset.GhProxyNet}" />
+                        <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Acceleration.Preset.GhProxyOrg}" />
+                        <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Acceleration.Preset.GhProxyImciel}" />
+                        <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Acceleration.Direct}" />
+                        <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Acceleration.Custom}" />
+                    </local:MyComboBox>
+                    <local:MyTextBox x:Name="TextAccelerationCustom" Margin="0,10,0,0"
+                                     TextChanged="TextAccelerationCustom_TextChanged"
+                                     ToolTip="{DynamicResource Setup.Update.Acceleration.CustomHint}" />
+                    <TextBlock Text="{DynamicResource Setup.Update.Acceleration.CustomHint}" TextWrapping="Wrap"
+                               Margin="0,6,0,0" Opacity="0.65" />
+                </StackPanel>
+            </local:MyCard>
             <local:MyCard x:Name="CardUpdate" Margin="0,15">
                 <StackPanel Margin="20,20,20,20">
                     <Grid>
