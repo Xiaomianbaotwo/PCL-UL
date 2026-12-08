@@ -1,5 +1,6 @@
 name: Minecraft 崩溃
 description: PCL UL 提示“Minecraft 出现错误”，或游戏启动后崩溃
+labels: ["status:waiting"]
 title: "[崩溃] "
 body:
   - type: checkboxes
