@@ -3728,4 +3728,21 @@
 
     <sys:String x:Key="Region.Feature.Restricted">Minecraft downloads, repairs, and modpack installation are unavailable in your country or region.</sys:String>
     <sys:String x:Key="Region.Feature.Unknown">Could not determine region info. Minecraft downloads, repairs, and modpack installation are temporarily unavailable.</sys:String>
+
+    <!-- PCL UL: update acceleration and feedback page -->
+    <sys:String x:Key="Setup.Update.Acceleration.Title">GitHub download acceleration</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Description">Update files come from GitHub Releases. Direct downloads may be slow or interrupted in some regions. Choose a public acceleration node; these nodes only forward public release files and never see your account or token. The downloader tries the selected node, then direct GitHub, then other presets.</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Auto">Auto (try all presets in order)</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.Ghfast">ghfast.top (global CDN)</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyCom">gh-proxy.com (GH-Proxy)</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyNet">ghproxy.net (Japan, Osaka)</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyOrg">gh-proxy.org (GH-Proxy backup)</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyImciel">ghproxy.imciel.com (public node)</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Direct">Direct GitHub (no acceleration)</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Custom">Custom acceleration prefix</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.CustomHint">Enter a prefix only, e.g. https://ghfast.top/; a template containing {url} is also accepted. Leave empty to fall back to direct GitHub.</sys:String>
+    <sys:String x:Key="Setup.Feedback.Submit.New">New feedback</sys:String>
+    <sys:String x:Key="Setup.Feedback.Submit.Refresh">Refresh list</sys:String>
+    <sys:String x:Key="Setup.Feedback.Count">{0} feedback item(s)</sys:String>
+    <sys:String x:Key="Setup.Feedback.Empty">No feedback yet. Click “New feedback” above to submit the first one.</sys:String>
 </ResourceDictionary>

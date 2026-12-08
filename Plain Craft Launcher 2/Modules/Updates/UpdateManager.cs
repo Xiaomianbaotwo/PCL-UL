@@ -12,15 +12,15 @@ public static class UpdateManager
 {
     public static bool isUpdateWaitingRestart;
 
+    /// <summary>
+    ///     更新文件先下载到 PCL 目录，避免覆盖正在运行的 exe。
+    /// </summary>
+    public static readonly string UpdateDownloadPath =
+        Path.Combine(ModBase.exePath, "PCL", "PCLUL-update.exe");
+
     public static UpdatesWrapperModel remoteServer = new(new List<IUpdateSource>
     {
-        new UpdatesMirrorChyanModel(),
-        new UpdatesRandomModel(new[]
-        {
-            new UpdatesMinioModel("https://s3.pysio.online/pcl2-ce/", "Pysio"),
-            new UpdatesMinioModel("https://staticassets.naids.com/resources/pclce/", "Naids")
-        }),
-        new UpdatesMinioModel("https://github.com/PCL-Community/PCL2_CE_Server/raw/main/", "GitHub")
+        new UpdatesGitHubReleaseModel()
     });
 
     public static bool IsCurrentVersionBeta
@@ -72,7 +72,7 @@ public static class UpdateManager
 
     public static void UpdateStart(UpdateEnums.UpdateType type, string receivedKey = null, bool forceValidated = false)
     {
-        var dlTargetPath = ModBase.exePath + @"PCL\Plain Craft Launcher Community Edition.exe";
+        var dlTargetPath = UpdateDownloadPath;
         ModBase.RunInNewThread(() =>
         {
             try
@@ -82,7 +82,7 @@ public static class UpdateManager
                     SystemInfo.IsArm64System ? UpdateArch.arm64 : UpdateArch.x64
                 );
 
-                ModBase.WriteFile($"{ModBase.pathTemp}CEUpdateLog.md", version.Changelog);
+                ModBase.WriteFile($"{ModBase.pathTemp}PCLUpdateLog.md", version.Changelog);
                 ModBase.Log($"[Update] 远程最新版本: {version.VersionName}, 当前版本: {ModBase.versionBaseName}");
                 if (!(SemVer.Parse(version.VersionName) > SemVer.Parse(ModBase.versionBaseName)))
                     return;
@@ -109,6 +109,12 @@ public static class UpdateManager
                     SystemInfo.IsArm64System ? UpdateArch.arm64 : UpdateArch.x64, dlTargetPath));
                 loaders.Add(new ModLoader.LoaderTask<int, int>(Lang.Text("Update.Task.Check"), _ =>
                 {
+                    if (string.IsNullOrWhiteSpace(version.Sha256))
+                    {
+                        ModBase.Log("[Update] 当前更新源没有提供 SHA256，已跳过哈希校验");
+                        return;
+                    }
+
                     var curHash = ModBase.GetFileSHA256(dlTargetPath);
                     if ((curHash ?? "") != (version.Sha256 ?? ""))
                         throw new Exception(Lang.Text("Update.Error.Sha256Mismatch", version.Sha256, curHash));
@@ -167,7 +173,7 @@ public static class UpdateManager
     {
         try
         {
-            var fileName = ModBase.exePath + @"PCL\Plain Craft Launcher Community Edition.exe";
+            var fileName = UpdateDownloadPath;
             if (!File.Exists(fileName))
             {
                 ModBase.Log("[System] 更新失败：未找到更新文件");
@@ -237,13 +243,9 @@ public static class UpdateManager
 
     private static void LoadOnlineInfo()
     {
-        // PCL UL：定制版不连接官方更新源，也不加载在线公告，避免右下角反复弹出更新提示
-        ModBase.Log("[Update] PCL UL 定制版已禁用在线更新检查与公告加载");
-        return;
-
-        // 以下为原版逻辑，保留以便后续需要时恢复
-        // ScheduleBasedOnConfig();
-        // AnnouncementService.Load();
+        ModBase.Log("[Update] PCL UL 更新检查已启用，更新源：GitHub Releases");
+        ScheduleBasedOnConfig();
+        // 不加载 CE 的在线公告，避免显示其他项目的通知
     }
 
     private static void ScheduleBasedOnConfig()

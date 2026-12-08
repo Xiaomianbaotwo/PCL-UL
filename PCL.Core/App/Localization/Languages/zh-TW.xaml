@@ -3616,4 +3616,21 @@
     <sys:String x:Key="Watcher.WindowLoaded">Minecraft 視窗已載入：{0}（{1}）</sys:String>
     <sys:String x:Key="Watcher.WindowMaximized">已最大化 Minecraft 視窗：{0}</sys:String>
 
+
+    <!-- PCL UL：更新加速與回饋頁 -->
+    <sys:String x:Key="Setup.Update.Acceleration.Title">GitHub 下載加速</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Description">更新檔案來自 GitHub Release。中國大陸直連可能很慢或中斷，可選擇一個公共加速節點；這些節點只轉發公開檔案，不會接觸你的帳號或 Token。下載會按「目前選擇 → 直連 → 其他預設」的順序自動回退。</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Auto">自動選擇（依次嘗試所有預設）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.Ghfast">ghfast.top（全球 CDN）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyCom">gh-proxy.com（GH-Proxy）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyNet">ghproxy.net（日本大阪）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyOrg">gh-proxy.org（GH-Proxy 備用）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyImciel">ghproxy.imciel.com（公共節點）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Direct">直連 GitHub（不用加速）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Custom">自訂加速前綴</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.CustomHint">只填前綴，例如 https://ghfast.top/；也可以填寫含 {url} 的模板。留空時會自動回退到直連。</sys:String>
+    <sys:String x:Key="Setup.Feedback.Submit.New">新回饋</sys:String>
+    <sys:String x:Key="Setup.Feedback.Submit.Refresh">重新整理列表</sys:String>
+    <sys:String x:Key="Setup.Feedback.Count">共 {0} 條回饋</sys:String>
+    <sys:String x:Key="Setup.Feedback.Empty">還沒有回饋。點擊上方「新回饋」提交第一條。</sys:String>
 </ResourceDictionary>
