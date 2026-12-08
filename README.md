@@ -40,6 +40,16 @@ PCL UL（PCL Ultra）是第三方基于 **PCL CE 2.15.1** 源码修改的 Minecr
 
 运行前需安装 [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10)。发布包为精简版单文件（framework-dependent），不打包 .NET 运行时。
 
+## 🌐 翻译
+
+PCL UL 的界面翻译通过 Hosted Weblate 管理：
+
+https://hosted.weblate.org/projects/pcl-ul/
+
+- 源语言：简体中文（`zh-CN`）
+- 翻译文件：`PCL.Core/App/Localization/Languages/*.xaml`
+- 欢迎在 Weblate 上参与翻译、校对或对单个词条提出建议；修改经维护者审核后合并。
+
 ## 🔧 编译
 
 ```
