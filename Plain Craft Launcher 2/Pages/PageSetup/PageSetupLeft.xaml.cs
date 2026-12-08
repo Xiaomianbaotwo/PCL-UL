@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -204,8 +204,6 @@ public partial class PageSetupLeft
     public PageSetupLeft()
     {
         InitializeComponent();
-        // PCL UL：关于、软件更新、反馈三项点击后只提示“此功能暂未开放”，不切换页面
-        PanItem.PreviewMouseLeftButtonDown += PanItem_PreviewMouseLeftButtonDown;
         // 选择第一个未被禁用的子页面
         var hideCfg = Config.Preference.Hide;
         if (!hideCfg.SetupLaunch)
@@ -247,29 +245,6 @@ public partial class PageSetupLeft
         // 若使用 IsLoaded，则会导致模拟点击不被执行（模拟点击切换页面时，控件的 IsLoaded 为 False）
         if (sender.Tag is not null)
             PageChange((FormMain.PageSubType)ModBase.Val(sender.Tag));
-    }
-
-    /// <summary>
-    ///     PCL UL：拦截设置左栏中尚未开放的页面入口。
-    /// </summary>
-    private void PanItem_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        var source = e.OriginalSource as DependencyObject;
-        while (source is not null && source != this)
-        {
-            if (source is MyListItem item && item.Tag is not null)
-            {
-                var id = (FormMain.PageSubType)ModBase.Val(item.Tag);
-                if (id is FormMain.PageSubType.SetupFeedback)
-                {
-                    e.Handled = true;
-                    HintService.Hint(Lang.Text("Common.Feature.NotAvailable"), HintType.Info, false);
-                    return;
-                }
-            }
-
-            source = VisualTreeHelper.GetParent(source);
-        }
     }
 
     /// <summary>
