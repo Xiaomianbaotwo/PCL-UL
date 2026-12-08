@@ -1,0 +1,44 @@
+name: Update beta.2 notes and tag
+
+on:
+  push:
+    paths:
+      - '.github/workflows/update-beta2-notes.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download updated docs
+        run: |
+          set -euo pipefail
+          curl --http1.1 -L --fail --retry 5 --retry-delay 5 -o 'docs/Bedrock下载实现-1.02.1-beta.2.md' 'https://aka.doubaocdn.com/s/2XCl9hRe7S'
+          curl --http1.1 -L --fail --retry 5 --retry-delay 5 -o 'docs/版本说明-v1.02.1-beta.2.md' 'https://aka.doubaocdn.com/s/psd2xnuNvN'
+          curl --http1.1 -L --fail --retry 5 --retry-delay 5 -o VERSION.txt 'https://aka.doubaocdn.com/s/kIDd7OSJSJ'
+
+      - name: Commit docs and move tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name 'XiaoMianbao'
+          git config user.email '3605740274@qq.com'
+          git add docs VERSION.txt
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update beta.2 notes to 27 fixes'
+            git push origin HEAD:main
+          fi
+          git tag -f v1.02.1-beta.2 HEAD
+          git push origin v1.02.1-beta.2 --force
+          gh release edit v1.02.1-beta.2 \
+            --prerelease \
+            --title 'PCL UL 1.02.1-beta.2' \
+            --notes-file 'docs/版本说明-v1.02.1-beta.2.md'
