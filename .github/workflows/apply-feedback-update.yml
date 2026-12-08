@@ -49,16 +49,31 @@ jobs:
           git push origin HEAD:main
 
       - name: Create feedback status labels
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          gh label create "status:processing" --color "FBCA04" --description "正在处理" || true
-          gh label create "status:waiting-process" --color "FBCA04" --description "等待处理" || true
-          gh label create "status:waiting" --color "FBCA04" --description "等待中" || true
-          gh label create "status:paused" --color "6E7781" --description "已暂停" || true
-          gh label create "status:up-next" --color "0E8A16" --description "接下来处理" || true
-          gh label create "status:completed" --color "0E8A16" --description "已完成" || true
-          gh label create "status:declined" --color "B60204" --description "已拒绝" || true
-          gh label create "status:ignored" --color "6E7781" --description "已忽略" || true
-          gh label create "status:duplicate" --color "6E7781" --description "重复反馈" || true
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const labels = [
+              ['status:processing', 'FBCA04', '正在处理'],
+              ['status:waiting-process', 'FBCA04', '等待处理'],
+              ['status:waiting', 'FBCA04', '等待中'],
+              ['status:paused', '6E7781', '已暂停'],
+              ['status:up-next', '0E8A16', '接下来处理'],
+              ['status:completed', '0E8A16', '已完成'],
+              ['status:declined', 'B60204', '已拒绝'],
+              ['status:ignored', '6E7781', '已忽略'],
+              ['status:duplicate', '6E7781', '重复反馈'],
+            ];
+            const { owner, repo } = context.repo;
+            for (const [name, color, description] of labels) {
+              try {
+                await github.rest.issues.createLabel({ owner, repo, name, color, description });
+                console.log(`created ${name}`);
+              } catch (error) {
+                if (error.status === 422) {
+                  console.log(`already exists ${name}`);
+                } else {
+                  core.setFailed(`failed ${name}: ${error.status} ${error.message}`);
+                }
+              }
+            }
