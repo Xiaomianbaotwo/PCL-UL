@@ -20,7 +20,7 @@ jobs:
       - name: Apply source archive
         run: |
           set -euo pipefail
-          curl -L --fail --retry 3 -o /tmp/pclul-source.zip 'https://aka.doubaocdn.com/s/OICXUFDumb'
+          curl --http1.1 -L --fail --retry 5 --retry-delay 5 -o /tmp/pclul-source.zip 'https://aka.doubaocdn.com/s/OICXUFDumb'
           rm -rf /tmp/pclul-source
           mkdir -p /tmp/pclul-source
           unzip -q /tmp/pclul-source.zip -d /tmp/pclul-source
@@ -43,10 +43,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release-assets
-          curl -L --fail --retry 3 -o release-assets/PCL2-UL-Beta-x64.exe 'https://aka.doubaocdn.com/s/KCUzFqAqzv'
-          curl -L --fail --retry 3 -o release-assets/PCL2-UL-Beta-ARM64.exe 'https://aka.doubaocdn.com/s/EJkuS4leUF'
-          curl -L --fail --retry 3 -o release-assets/PCL2-UL-Beta-x64-With.NET.exe 'https://aka.doubaocdn.com/s/a3KwAaYqWC'
-          curl -L --fail --retry 3 -o release-assets/PCL2-UL-Beta-ARM64-With.NET.exe 'https://aka.doubaocdn.com/s/ZQi36hEnIH'
+          curl --http1.1 -L --fail --retry 5 --retry-delay 5 -o release-assets/PCL2-UL-Beta-x64.exe 'https://aka.doubaocdn.com/s/KCUzFqAqzv'
+          curl --http1.1 -L --fail --retry 5 --retry-delay 5 -o release-assets/PCL2-UL-Beta-ARM64.exe 'https://aka.doubaocdn.com/s/EJkuS4leUF'
+          curl --http1.1 -L --fail --retry 5 --retry-delay 5 -o release-assets/PCL2-UL-Beta-x64-With.NET.exe 'https://aka.doubaocdn.com/s/a3KwAaYqWC'
+          curl --http1.1 -L --fail --retry 5 --retry-delay 5 -o release-assets/PCL2-UL-Beta-ARM64-With.NET.exe 'https://aka.doubaocdn.com/s/ZQi36hEnIH'
           ls -lh release-assets
 
       - name: Create release
