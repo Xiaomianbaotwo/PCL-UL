@@ -128,6 +128,13 @@ public partial class PageDownloadLeft : IRefreshable
                 ItemClient.Checked = true;
                 break;
             }
+            case FormMain.PageSubType.DownloadBedrock:
+            {
+                if (ModMain.frmDownloadBedrock is not null)
+                    ModMain.frmDownloadBedrock.Refresh();
+                ItemBedrock.Checked = true;
+                break;
+            }
             case FormMain.PageSubType.DownloadOptiFine:
             {
                 ModDownload.dlOptiFineListLoader.Start(isForceRestart: true);
@@ -215,6 +222,7 @@ public partial class PageDownloadLeft : IRefreshable
         ItemWorld.Check += PageCheck;
         ItemFavorites.Check += PageCheck;
         ItemClient.Check += PageCheck;
+        ItemBedrock.Check += PageCheck;
         ItemOptiFine.Check += PageCheck;
         ItemForge.Check += PageCheck;
         ItemNeoForge.Check += PageCheck;
@@ -294,6 +302,12 @@ public partial class PageDownloadLeft : IRefreshable
                 if (ModMain.frmDownloadClient is null)
                     ModMain.frmDownloadClient = new PageDownloadClient();
                 return ModMain.frmDownloadClient;
+            }
+            case FormMain.PageSubType.DownloadBedrock:
+            {
+                if (ModMain.frmDownloadBedrock is null)
+                    ModMain.frmDownloadBedrock = new PageDownloadBedrock();
+                return ModMain.frmDownloadBedrock;
             }
             case FormMain.PageSubType.DownloadOptiFine:
             {

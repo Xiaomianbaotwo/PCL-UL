@@ -39,6 +39,7 @@ public static class ModMain
     public static PageToolsTest? frmToolsTest;
     public static PageDownloadLeft? frmDownloadLeft;
     public static PageDownloadInstall? frmDownloadInstall;
+    public static PageDownloadBedrock? frmDownloadBedrock;
     public static PageDownloadClient? frmDownloadClient;
     public static PageDownloadOptiFine? frmDownloadOptiFine;
     public static PageDownloadLiteLoader? frmDownloadLiteLoader;

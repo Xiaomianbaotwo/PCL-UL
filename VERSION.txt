@@ -1,27 +1,36 @@
-PCL UL 1.02.1-beta.1
+PCL UL 1.02.1-beta.2
 
 本版本基于 PCL CE 2.15.1，主要包含以下内容：
 
-1. .NET 10 桌面运行时自动下载
-   - Tools/Bootstrapper 原生引导器，检测 Microsoft.WindowsDesktop.App 10.x。
-   - 缺失时提示用户，下载微软官方 windowsdesktop-runtime 安装包，静默安装后启动 PCL UL。
-   - 已构建 x64 与 ARM64 两个引导器。
+1. Minecraft 基岩版服务端下载
+   - 新增下载页“基岩版”入口，支持 Windows / Linux、正式版 / 预览版四种 Bedrock Dedicated Server。
+   - 从 Mojang 官方 download/links 接口读取当前版本，不使用第三方下载站。
+   - 支持断点续传、Range 起点校验、6 轮重试、Content-MD5/SHA256 校验。
+   - ZIP 校验覆盖条目数量、路径穿越、解压总大小、压缩比和平台主程序。
+   - 安装时保留 server.properties、白名单、权限文件、ops.json 和 worlds 世界存档。
+   - Windows 支持直接启动 bedrock_server.exe；Linux 支持复制启动命令。
 
-2. 更新下载断点续传与失败重试
-   - GitHub Release 更新文件优先使用 UpdateResumableDownload。
-   - 保留 .part 文件，支持多加速节点回退、Range 续传、SHA256 校验。
-   - 更新页面保留 GitHub 下载加速设置。
+2. Microsoft Store 客户端入口
+   - 检测已安装的 Minecraft 基岩版客户端版本。
+   - 已安装时可启动客户端；未安装时打开 Microsoft Store 官方页面。
+   - 不提供绕过 Microsoft Store 的客户端安装包。
 
-3. 联机大厅恢复
-   - 恢复 PageToolsLeft 中的“联机 / 大厅”入口。
-   - 恢复设置页的联机设置入口与隐藏项开关。
-
-4. 外观扩展
-   - 开放 5 套已有配色：云海白、樱花粉、薄荷绿、霓虹紫、曜石黑。
-
-5. 已有功能确认
-   - 整合包拖入安装原本已经存在，本轮没有重复实现。
+3. 自检修复
+   - 修复安装按钮在缓存文件被删除后仍可点击。
+   - 修复重试按钮不按失败阶段继续原操作。
+   - 修复安装完成进度把文件数量当字节数显示。
+   - 安装前重新复核 SHA256。
+   - 官方文件更新后重新探测元数据。
+   - 增加“正在校验”进度阶段。
+   - 拆分缓存提示与元数据失败提示。
+   - 修复目录选择器初始目录不存在时抛异常。
+   - 修复嵌套 ZIP 只识别一层目录。
+   - 校验本地缓存版本字段。
+   - 下载源大小变化时在写入前失败。
+   - 修正缓存 DTO 的反射可见性风险。
 
 已知限制：
 - 云主机为 Linux，无法进行 WPF 实机点按验证。
-- 更新下载、联机大厅、主题切换和 .NET 引导器仍需在 Windows 实机复验。
+- Microsoft Store 客户端检测依赖 Get-AppxPackage，受限系统可能检测失败。
+- 官方索引只提供当前最新正式版/预览版，不提供历史 BDS 版本列表。
+- 未对真实 Windows 服务端执行启动、端口监听和世界创建测试。
