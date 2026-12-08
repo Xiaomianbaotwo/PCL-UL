@@ -88,6 +88,11 @@ public static partial class Config
         [ConfigItem<bool>("ToolFixAuthlib", true)] public partial bool FixAuthLib { get; set; }
 
         /// <summary>
+        /// PCL UL：Minecraft 基岩版服务端安装目录。留空时使用当前 Minecraft 文件夹下的 bedrock 目录。
+        /// </summary>
+        [ConfigItem<string>("BedrockInstallFolder", "")] public partial string BedrockInstallFolder { get; set; }
+
+        /// <summary>
         /// 第三方资源配置。
         /// </summary>
         [ConfigGroup("Comp")] partial class CompConfigGroup
