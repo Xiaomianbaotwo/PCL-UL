@@ -1,0 +1,39 @@
+name: Build and upload beta.3 x64
+
+on:
+  push:
+    paths:
+      - '.github/workflows/build-beta3-x64.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout beta.3
+        uses: actions/checkout@v4
+        with:
+          ref: v1.02.1-beta.3
+          fetch-depth: 1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish x64
+        run: |
+          set -euo pipefail
+          dotnet publish 'Plain Craft Launcher 2/Plain Craft Launcher 2.csproj' -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableWindowsTargeting=true -o out
+          mv out/PCLUL.exe out/PCL2-UL-Beta-x64.exe
+          ls -lh out/PCL2-UL-Beta-x64.exe
+
+      - name: Upload asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release upload v1.02.1-beta.3 out/PCL2-UL-Beta-x64.exe --clobber
+          gh release view v1.02.1-beta.3 --json assets --jq '.assets[].name'
