@@ -171,6 +171,14 @@ public static class BedrockDownloadService
             "serverBedrockPreviewWindows",
             "serverBedrockPreviewLinux"
         };
+        // 【修复】只强制要求 Windows/Linux 正式版两条：官方索引在两次预览版发布之间会缺少
+        // serverBedrockPreview* 条目，原实现要求四条齐全，会让整个基岩版下载页直接报
+        // “获取版本列表失败”，连可用的正式版也一起无法下载（UI 本身已支持缺项）。
+        var requiredTypes = new[]
+        {
+            "serverBedrockWindows",
+            "serverBedrockLinux"
+        };
         var releases = new Dictionary<string, BedrockRelease>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var link in links.EnumerateArray())
@@ -189,7 +197,7 @@ public static class BedrockDownloadService
                 releases[type] = release;
         }
 
-        var missing = expectedTypes.Where(type => !releases.ContainsKey(type)).ToArray();
+        var missing = requiredTypes.Where(type => !releases.ContainsKey(type)).ToArray();
         if (missing.Length > 0)
             throw new FormatException("官方下载索引缺少条目：" + string.Join(", ", missing));
 
@@ -308,7 +316,13 @@ public static class BedrockDownloadService
                 .Cast<BedrockRelease>()
                 .ToArray();
 
-            return releases.Length == 4 ? releases : null;
+            // 【修复】缓存同样只要求 Windows/Linux 正式版两条：预览条目暂时缺失时缓存仍应可用，
+            // 否则会判定“无缓存可用”，让整个页面在官方索引缺项时一起失败。
+            var hasStableWindows = releases.Any(release =>
+                release.Platform == BedrockPlatform.Windows && release.Channel == BedrockChannel.Stable);
+            var hasStableLinux = releases.Any(release =>
+                release.Platform == BedrockPlatform.Linux && release.Channel == BedrockChannel.Stable);
+            return hasStableWindows && hasStableLinux ? releases : null;
         }
         catch (Exception ex)
         {
@@ -729,6 +743,12 @@ public static class BedrockDownloadService
         catch (IOException)
         {
         }
+        // 【修复】只读或被占用的缓存文件会抛 UnauthorizedAccessException，原实现只吞 IOException，
+        // 会让删除失败从校验/下载的 catch 分支再次抛出，把“ZIP 校验失败”等真实原因掩盖成“拒绝访问”。
+        catch (UnauthorizedAccessException ex)
+        {
+            ModBase.Log(ex, "[Bedrock] 删除缓存文件失败（权限不足）：" + path, ModBase.LogLevel.Debug);
+        }
     }
 
     internal sealed class CacheModel
@@ -755,9 +775,12 @@ public static class BedrockInstallService
 {
     public const string ManifestFileName = ".pcl-bedrock.json";
     public const string InstallingMarkerFileName = ".pcl-bedrock.installing";
+    // 【修复】packetlimitconfig.json 是服务端网络包限速配置，管理员会手动调整；
+    // 更新服务端时若不保护，会被官方包里的默认文件覆盖，导致自定义限速规则丢失。
     private static readonly HashSet<string> ProtectedRootFiles = new(StringComparer.OrdinalIgnoreCase)
     {
-        "server.properties", "whitelist.json", "permissions.json", "allowlist.json", "ops.json"
+        "server.properties", "whitelist.json", "permissions.json", "allowlist.json", "ops.json",
+        "packetlimitconfig.json"
     };
     private static readonly HashSet<string> ProtectedRootFolders = new(StringComparer.OrdinalIgnoreCase)
     {

@@ -360,6 +360,12 @@ public partial class PageDownloadBedrock
                 catch (IOException)
                 {
                 }
+                // 【修复】缓存文件只读时 File.Delete 抛 UnauthorizedAccessException，原实现只忽略 IOException，
+                // 异常会从 catch 分支再次抛出，用户看不到“安装失败”提示，只在日志里留下未观察的异步任务异常。
+                catch (UnauthorizedAccessException deleteEx)
+                {
+                    ModBase.Log(deleteEx, "[Bedrock] 清理损坏缓存失败：" + cachePath, ModBase.LogLevel.Debug);
+                }
             }
             _retryAction = StartInstallAsync;
             ShowError(Lang.Text("Download.Bedrock.Status.InstallFailed"), ex.Message);
