@@ -105,12 +105,6 @@ public static class ModBase
     public static string pathTemp = Paths.Temp + @"\";
 
     /// <summary>
-    ///     启动器数据目录（配置、背景图片、音乐、标题图片、日志等），不带结尾斜杠。
-    ///     PCL UL：数据目录为 PCUL，不再与 PCL、PCL CE 共用 PCL 目录。
-    /// </summary>
-    public static string DataPath => Paths.Data;
-
-    /// <summary>
     ///     AppData 中的 PCL 文件夹路径，以 \ 结尾。
     /// </summary>
     public static string pathAppdata = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCL") + @"\";
@@ -2390,7 +2384,7 @@ public static class ModBase
 
     private static string GetPureASCIIDir()
     {
-        if (exePath.IsASCII()) return exePath + @"PCUL\";
+        if (exePath.IsASCII()) return exePath + @"PCL\";
 
         if (pathAppdata.IsASCII()) return pathAppdata;
 
@@ -3040,11 +3034,11 @@ public static class ModBase
 
     #region UI
 
-    public static void SetLaunchFont(string fontName = null, string latinFontName = null)
+    public static void SetLaunchFont(string fontName = null)
     {
         try
         {
-            LocalizationFontService.ApplyLaunchFont(fontName, latinFontName, LocalizationService.CurrentLanguage);
+            LocalizationFontService.ApplyLaunchFont(fontName, LocalizationService.CurrentLanguage);
         }
         catch (Exception ex)
         {
@@ -3572,25 +3566,22 @@ public static class ModBase
                                  Lang.Text("Setup.Feedback.Reminder.Title"),
                                  Lang.Text("Common.Action.OpenFolder"),
                                  Lang.Text("Setup.Feedback.Reminder.NotNeeded")) ==
-                             1)) OpenExplorer(DataPath + @"\Log\");
+                             1)) OpenExplorer(exePath + @"PCL\Log\");
         OpenWebsite("https://github.com/Xiaomianbaotwo/PCL-UL/issues/");
     }
 
     public static bool CanFeedback(bool showHint)
     {
         var stat = UpdateManager.GetVersionStatus();
-        if (stat == UpdateEnums.VersionStatus.Latest) return true;
+        if (stat is UpdateEnums.VersionStatus.Latest or UpdateEnums.VersionStatus.Unknown)
+            return true;
 
         if (!showHint) return false;
 
         if (ModMain.MyMsgBox(
-                stat == UpdateEnums.VersionStatus.NotLatest
-                    ? Lang.Text("Setup.Feedback.Unavailable.NotLatest.Message")
-                    : Lang.Text("Setup.Feedback.Unavailable.CheckFailed.Message"),
+                Lang.Text("Setup.Feedback.Unavailable.NotLatest.Message"),
                 Lang.Text("Setup.Feedback.Unavailable.Title"),
-                stat == UpdateEnums.VersionStatus.NotLatest
-                    ? Lang.Text("Setup.Feedback.Unavailable.NotLatest.Action")
-                    : Lang.Text("Setup.Feedback.Unavailable.CheckFailed.Action"),
+                Lang.Text("Setup.Feedback.Unavailable.NotLatest.Action"),
                 Lang.Text("Common.Action.Cancel")) == 1)
             ModMain.frmMain.PageChange(FormMain.PageType.Setup, FormMain.PageSubType.SetupUpdate);
 

@@ -148,6 +148,11 @@ public partial class PageSetupFeedback
         PanListIgnored.Children.Clear();
         PanListDuplicate.Children.Clear();
 
+        var count = Loader.output?.Count ?? 0;
+        TextFeedbackCount.Text = Lang.Text("Setup.Feedback.Count", count);
+        TextFeedbackEmpty.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        PanContent.Visibility = count == 0 ? Visibility.Collapsed : Visibility.Visible;
+
         foreach (var item in Loader.output)
         {
             var tag = item.Tags.Find(TagMap.ContainsKey) ?? GetFallbackTag(item);
@@ -183,6 +188,16 @@ public partial class PageSetupFeedback
     private void Feedback_Click(object sender, MouseButtonEventArgs e)
     {
         PageSetupLeft.TryFeedback();
+    }
+
+    private void FeedbackNew_Click(object sender, MouseButtonEventArgs e)
+    {
+        PageSetupLeft.TryFeedback();
+    }
+
+    private void FeedbackRefresh_Click(object sender, MouseButtonEventArgs e)
+    {
+        Loader.Start(isForceRestart: true);
     }
 
     public class Feedback
