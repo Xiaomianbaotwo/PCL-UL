@@ -2,6 +2,7 @@ name: Apply rewritten release notes
 
 # 一次性工作流：用 docs/releases/*.md 覆盖对应 Release 的标题与正文
 # 跑完删除本文件
+# run-2: docs/releases 已就位，重新触发一次
 
 on:
   push:
@@ -24,6 +25,8 @@ jobs:
         run: |
           set -euo pipefail
           R=Xiaomianbaotwo/PCL-UL
+
+          ls -la docs/releases
 
           for f in docs/releases/*.md; do
             tag=$(basename "$f" .md)
