@@ -66,9 +66,6 @@ public partial class PageSetupUpdate
 
     public async void CheckUpdate()
     {
-        // 【修复】每次检查前清空上一轮结果：若本次 IsLatest 仍判定有新版本、但获取版本详情时失败，
-        // 残留的 updateInfo 会让页面继续显示旧的“发现新版本”卡片和旧更新日志
-        updateInfo = null;
         ModBase.Log("[Update] 开始检查更新");
         CardUpdate.Visibility = Visibility.Collapsed;
         CardCheck.Visibility = Visibility.Visible;
@@ -154,27 +151,18 @@ public partial class PageSetupUpdate
         }
     }
 
-    public async void BtnUpdate_Timer()
+    public void BtnUpdate_Timer()
     {
-        // 【修复】原实现在 UI 线程 while + Thread.Sleep(200) 忙等，下载期间整个设置页会卡死、按钮无法响应；
-        // 改为异步等待，每次回到 UI 线程刷新进度，不再阻塞消息循环
         while (UpdateManager.updateLoader is not null && UpdateManager.updateLoader.State == ModBase.LoadState.Loading)
         {
-            BtnUpdate.Text = Lang.Number(UpdateManager.updateLoader.Progress, "P2");
-            await Task.Delay(200);
+            ModBase.RunInUi(() => BtnUpdate.Text = Lang.Number(UpdateManager.updateLoader.Progress, "P2"));
+            Thread.Sleep(200);
         }
     }
 
     private void BtnUpdate_Click(object sender, MouseButtonEventArgs e)
     {
-        if (UpdateManager.isUpdateWaitingRestart)
-        {
-            // 【修复】此处原本缺少 return，重启安装后仍会继续执行下面的 UpdateStart，
-            // 导致重复进入更新流程、重复启动更新器，并可能与正在替换的更新文件竞争
-            UpdateManager.UpdateRestart(true);
-            return;
-        }
-
+        if (UpdateManager.isUpdateWaitingRestart) UpdateManager.UpdateRestart(true);
         // 开始更新流程
         UpdateManager.UpdateStart(UpdateEnums.UpdateType.UpdateNow);
     }

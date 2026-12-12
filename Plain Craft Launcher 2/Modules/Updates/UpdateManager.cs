@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using PCL.Core.App;
@@ -16,7 +16,7 @@ public static class UpdateManager
     ///     更新文件先下载到 PCL 目录，避免覆盖正在运行的 exe。
     /// </summary>
     public static readonly string UpdateDownloadPath =
-        Path.Combine(ModBase.DataPath, "PCLUL-update.exe");
+        Path.Combine(ModBase.exePath, "PCL", "PCLUL-update.exe");
 
     public static UpdatesWrapperModel remoteServer = new(new List<IUpdateSource>
     {
@@ -103,16 +103,10 @@ public static class UpdateManager
                 }
 
                 var loaders = new List<ModLoader.LoaderBase>();
-                // 下载：PCL UL 的 GitHub 源使用断点续传下载器，其他来源保留原有下载器
-                if (remoteServer.VersionSource is UpdatesGitHubReleaseModel githubSource)
-                    loaders.AddRange(githubSource.GetResumableDownloadLoader(
-                        IsCurrentVersionBeta ? UpdateChannel.beta : UpdateChannel.stable,
-                        SystemInfo.IsArm64System ? UpdateArch.arm64 : UpdateArch.x64, dlTargetPath));
-                else
-                    loaders.AddRange(remoteServer.GetDownloadLoader(
-                        IsCurrentVersionBeta ? UpdateChannel.beta : UpdateChannel.stable,
-                        SystemInfo.IsArm64System ? UpdateArch.arm64 : UpdateArch.x64, dlTargetPath));
-                // 下载器已经校验过 SHA256；这里保留一次兜底检查
+                // 下载
+                loaders.AddRange(remoteServer.GetDownloadLoader(
+                    IsCurrentVersionBeta ? UpdateChannel.beta : UpdateChannel.stable,
+                    SystemInfo.IsArm64System ? UpdateArch.arm64 : UpdateArch.x64, dlTargetPath));
                 loaders.Add(new ModLoader.LoaderTask<int, int>(Lang.Text("Update.Task.Check"), _ =>
                 {
                     if (string.IsNullOrWhiteSpace(version.Sha256))
@@ -287,4 +281,3 @@ public static class UpdateManager
         // FLT 定制：此提示已移除
     }
 }
-

@@ -90,41 +90,6 @@ public class UpdatesGitHubReleaseModel : IUpdateSource
         return loaders;
     }
 
-    /// <summary>
-    /// PCL UL：更新文件使用支持断点续传的下载器，失败后保留 .part 文件，下次继续。
-    /// </summary>
-    public List<ModLoader.LoaderBase> GetResumableDownloadLoader(UpdateChannel channel, UpdateArch arch, string output)
-    {
-        var release = GetRelease(channel);
-        var asset = GetAsset(release, arch)
-                    ?? throw new Exception("GitHub Release 中找不到当前架构的更新文件");
-        var assetName = asset["name"]?.ToString() ?? "";
-        var assetSize = asset["size"]?.GetValue<long>() ?? -1;
-        var sha256 = GetSha256(asset, release, assetName);
-        var url = asset["browser_download_url"]?.ToString();
-        if (string.IsNullOrWhiteSpace(url))
-            throw new Exception("GitHub Release 资产没有下载地址");
-
-        var urls = UpdateAcceleration.BuildUrls(url);
-        return new List<ModLoader.LoaderBase>
-        {
-            new ModLoader.LoaderTask<int, int>(Lang.Text("Update.Task.DownloadUpdateFile"), _ =>
-                UpdateResumableDownload.Download(urls, output, assetSize, sha256)),
-            new ModLoader.LoaderTask<int, int>(Lang.Text("Update.Task.Check"), _ =>
-            {
-                if (string.IsNullOrWhiteSpace(sha256))
-                {
-                    ModBase.Log("[Update] 当前更新源没有提供 SHA256，已跳过哈希校验");
-                    return;
-                }
-
-                var curHash = ModBase.GetFileSHA256(output);
-                if ((curHash ?? "") != sha256)
-                    throw new Exception(Lang.Text("Update.Error.Sha256Mismatch", sha256, curHash));
-            })
-        };
-    }
-
     private JsonObject GetRelease(UpdateChannel channel)
     {
         var releases = GetReleases();

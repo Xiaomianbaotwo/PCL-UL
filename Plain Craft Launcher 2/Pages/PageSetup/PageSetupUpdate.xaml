@@ -6,9 +6,9 @@
     mc:Ignorable="d" x:Class="PCL.PageSetupUpdate"
     PanScroll="{Binding ElementName=PanBack}">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
-        <StackPanel x:Name="PanMain" Margin="25,25,25,25">
-            <local:MyCard Height="Auto" Margin="0,0,0,15">
-                <StackPanel Margin="20,20,20,20">
+        <StackPanel x:Name="PanMain" Margin="25,25,25,10">
+            <local:MyCard Height="Auto">
+                <StackPanel Margin="20,15,20,15">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
@@ -17,16 +17,16 @@
                             <ColumnDefinition Width="75" />
                         </Grid.ColumnDefinitions>
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="32" />
-                            <RowDefinition Height="10" />
-                            <RowDefinition Height="32" />
-                            <RowDefinition Height="10" />
-                            <RowDefinition Height="0" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="7" />
+                            <RowDefinition Height="28" />
+                            <RowDefinition Height="7" />
+                            <RowDefinition Height="28" />
                         </Grid.RowDefinitions>
                         <TextBlock Text="{DynamicResource Setup.Update.Channel.Title}" Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                   Margin="0,0,20,0" />
+                                   Margin="0,0,25,0" />
                         <local:MyComboBox x:Name="ComboSystemUpdateChannel" Tag="SystemUpdateChannel" Grid.Column="1"
-                                          Grid.ColumnSpan="3" Grid.Row="0" Height="30"
+                                          Grid.ColumnSpan="3" Grid.Row="0"
                                           SelectionChanged="ComboSystemUpdateBranch_SelectionChanged">
                             <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Channel.Release}"
                                                   ToolTip="{DynamicResource Setup.Update.Channel.Release.ToolTip}" />
@@ -37,22 +37,22 @@
                                                   Visibility="Collapsed" />
                         </local:MyComboBox>
                         <TextBlock Text="{DynamicResource Setup.Update.Auto.Title}" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                   Margin="0,0,20,0" />
+                                   Margin="0,0,25,0" />
                         <local:MyComboBox x:Name="ComboSystemUpdateMode" Tag="SystemUpdateMode" Grid.Column="1"
-                                          Grid.ColumnSpan="3" Grid.Row="2" Height="30"
+                                          Grid.ColumnSpan="3" Grid.Row="2"
                                           SelectionChanged="ComboSystemUpdateMode_SelectionChanged">
                             <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Auto.DownloadAndInstall}" ToolTip="{DynamicResource Setup.Update.Auto.DownloadAndInstall.ToolTip}" />
                             <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Auto.DownloadAndNotify}" ToolTip="{DynamicResource Setup.Update.Auto.DownloadAndNotify.ToolTip}" />
                             <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Auto.NotifyOnly}" ToolTip="{DynamicResource Setup.Update.Auto.NotifyOnly.ToolTip}" />
                             <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Auto.Disabled}" ToolTip="{DynamicResource Setup.Update.Auto.Disabled.ToolTip}" />
                         </local:MyComboBox>
-                        <TextBlock Text="{DynamicResource Setup.Update.MirrorChyanCdk.Label}" Grid.Row="4" Visibility="Collapsed" VerticalAlignment="Center"
-                                   HorizontalAlignment="Left" Margin="0,0,20,0" />
-                        <PasswordBox x:Name="TextMirrorCDK" Visibility="Collapsed"
+                        <TextBlock Text="{DynamicResource Setup.Update.MirrorChyanCdk.Label}" Grid.Row="4" VerticalAlignment="Center"
+                                   HorizontalAlignment="Left" Margin="0,0,25,0" />
+                        <PasswordBox x:Name="TextMirrorCDK"
                                       ToolTip="{DynamicResource Setup.Update.MirrorChyanCdk.ToolTip}"
                                      Grid.Row="4" Grid.Column="1"
                                      PasswordChanged="TextMirrorCDK_PasswordChanged" />
-                        <local:MyButton x:Name="BtnGetMirrorCDK" Visibility="Collapsed" Text="{DynamicResource Setup.Update.MirrorChyanCdk.Get}" Grid.Column="3" Grid.Row="4"
+                        <local:MyButton x:Name="BtnGetMirrorCDK" Text="{DynamicResource Setup.Update.MirrorChyanCdk.Get}" Grid.Column="3" Grid.Row="4"
                                         ColorType="Highlight" Click="BtnGetMirrorCDK_Click" />
                     </Grid>
                 </StackPanel>
@@ -60,7 +60,7 @@
             <local:MyCard Title="{DynamicResource Setup.Update.Acceleration.Title}" Margin="0,0,0,15" CanSwap="True">
                 <StackPanel Margin="20,40,20,20">
                     <TextBlock Text="{DynamicResource Setup.Update.Acceleration.Description}" TextWrapping="Wrap" />
-                    <local:MyComboBox x:Name="ComboUpdateAcceleration" Margin="0,12,0,0" Height="30"
+                    <local:MyComboBox x:Name="ComboUpdateAcceleration" Margin="0,14,0,0"
                                       SelectionChanged="ComboUpdateAcceleration_SelectionChanged">
                         <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Acceleration.Auto}" />
                         <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Acceleration.Preset.Ghfast}" />
@@ -78,7 +78,7 @@
                                Margin="0,6,0,0" Opacity="0.65" />
                 </StackPanel>
             </local:MyCard>
-            <local:MyCard x:Name="CardUpdate" Margin="0,0,0,15">
+            <local:MyCard x:Name="CardUpdate" Margin="0,15">
                 <StackPanel Margin="20,20,20,20">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -101,7 +101,7 @@
                         <Image Source="/Images/splash.png"
                                        Grid.Column="0" Grid.Row="0" Grid.RowSpan="3" Height="50" Width="50"
                                        HorizontalAlignment="Left" VerticalAlignment="Center" />
-                        <TextBlock x:Name="TextUpdateName" Text="PCL UL 1.02.2-beta.1" FontWeight="Bold" FontSize="20"
+                        <TextBlock x:Name="TextUpdateName" Text="PCL UL 2.15.1" FontWeight="Bold" FontSize="20"
                                    Grid.Row="0" Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
                         <TextBlock x:Name="TextUpdateDesc" Text="" FontSize="14" Grid.Row="2"
                                    Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Top" />
@@ -118,7 +118,7 @@
                     </Grid>
                 </StackPanel>
             </local:MyCard>
-            <local:MyCard x:Name="CardCheck" Margin="0,0,0,15" Visibility="Collapsed">
+            <local:MyCard x:Name="CardCheck" Margin="0,15" Visibility="Collapsed">
                 <StackPanel Margin="20,20,20,20">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -139,7 +139,7 @@
                                Grid.RowSpan="3" Height="50" Width="50" HorizontalAlignment="Left"
                                VerticalAlignment="Center" />
                         <!-- <local:MyImage x:Name="ImgUpdateIcon" FallbackSource="pack://application:,,,/images/icon.ico" Source="https://www.pclc.cc/img/pcl-ce/icon.webp" Grid.Column="0" Grid.Row="0" Grid.RowSpan="3" Height="50" Width="50" HorizontalAlignment="Left" VerticalAlignment="Center"/> -->
-                        <TextBlock x:Name="TextCurrentVersion" Text="PCL UL 1.02.2-beta.1" FontWeight="Bold" FontSize="20"
+                        <TextBlock x:Name="TextCurrentVersion" Text="PCL UL 2.15.1" FontWeight="Bold" FontSize="20"
                                    Grid.Row="0" Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
                         <TextBlock x:Name="TextCurrentDesc" Text="{DynamicResource Setup.Update.Latest}" FontSize="14" Grid.Row="2" Grid.Column="2"
                                    HorizontalAlignment="Left" VerticalAlignment="Top" />
