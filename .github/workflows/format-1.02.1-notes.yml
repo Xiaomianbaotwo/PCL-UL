@@ -1,0 +1,102 @@
+name: Format 1.02.1 release notes
+
+on:
+  push:
+    paths:
+      - '.github/workflows/format-1.02.1-notes.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rewrite release notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cat > /tmp/head.md <<'EOF'
+          <summary>
+          PCL UL 1.02.1 是 1.02.1 系列的正式版，只做缺陷修复，不含新功能。相对 beta.5 集中修复 6 个问题，其中 3 个严重问题，覆盖更新完整性校验、更新替换失败恢复与目录联接删除等会造成启动器损坏或数据丢失的场景。
+          </summary>
+
+          # ✨🎉 PCL UL 1.02.1 正式版已发布 🎉✨
+
+          ## 🚀 新功能与改动
+          - 无。本版为纯修复版本，不引入任何新功能。
+
+          ## 🩹 已修复
+          本版共修复 6 个问题（严重 3 / 中等 2 / 小 1）：
+          - **严重 · 启动器更新**：更新包与增量补丁下载后未校验 SHA-256，损坏或被篡改的文件会被直接替换并运行。现在应用完成后核对最终文件哈希，不一致立即丢弃。
+          - **严重 · 更新替换流程**：替换失败时仍会删除唯一备份，复制中途失败留下半截 exe 会导致原文件永久丢失。现在失败必定用备份恢复，恢复失败则保留备份并提示路径。
+          - **严重 · 实例与文件夹删除**：删除目录会递归进入目录联接/符号链接，删除实例时可能清空链接指向的真实文件。现在只删除链接本身。
+          - **中等 · 启动流程**：更新完成后清理临时文件失败会中断启动。现在忽略失败并记录日志。
+          - **中等 · 文件写入**：二进制写入非原子，崩溃或断电会留下半截文件。现在先写临时文件再原子替换，并补齐 append 追加语义。
+          - **小 · 压缩包解压**：gz 解压覆盖时不截断，较短的新内容会残留旧尾部字节。现在完整重写。
+
+          ## 🎨 界面与交互
+          - 无改动。
+
+          ## 🌏 语言与文案
+          - 无改动。
+
+          ## 📘 说明文档
+          - `VERSION.txt` 更新为 1.02.1 正式版说明。
+
+          ## 🧰 项目维护
+          - 本版同时包含 1.02.1-beta.1 ~ beta.5 的全部修复。
+
+          ## ⚡ 性能与体积
+          - 无针对性优化，四个资产体积与 beta.5 基本持平。
+
+          ## 🔐 安全与权限
+          - 启动器自更新新增 SHA-256 完整性校验，失败即丢弃下载结果，不再运行未校验的更新文件。
+
+          ## 🔄 升级说明
+          - 从 1.02.1-beta.5 或更早版本直接覆盖 exe 即可，配置文件与实例目录无需迁移。
+          - 精简版需安装 .NET 10 Desktop Runtime；自包含版无需额外安装。
+
+          ## 🔍 兼容性说明
+          - Windows 10 1809 (17763) 及以上，x64 / ARM64。
+          - Windows 8 ~ Windows 10 1809 理论可用，不保证全部功能；Windows 7 及更低不支持。
+
+          ## 📦 资产
+          - `PCL2-UL-Release-x64.exe`：x64 精简版（framework-dependent）
+          - `PCL2-UL-Release-ARM64.exe`：ARM64 精简版（framework-dependent）
+          - `PCL2-UL-Release-x64-With.NET.exe`：x64 自包含版（内置 .NET 10）
+          - `PCL2-UL-Release-ARM64-With.NET.exe`：ARM64 自包含版（内置 .NET 10）
+          - 源码由 GitHub 自动附带，不单独上传源码包。
+
+          EOF
+          cat > /tmp/tail.md <<'EOF'
+
+          ## ⚠️ 已知限制
+          - 本版在 Linux 环境交叉编译并做代码路径核对，未在真实 Windows 上完成更新替换失败、目录联接删除等场景的实机复现。
+          - 服务器端启动、端口监听与世界创建未做真实 Windows 实测。
+
+          ## 📌 其它说明
+          - 反馈问题时请附上版本号、系统版本与 `Log` 目录中的日志。
+          EOF
+          {
+            cat /tmp/head.md
+            echo '## ✅ 校验信息'
+            echo '| 资产 | 大小 | SHA-256 |'
+            echo '| --- | --- | --- |'
+            gh release view v1.02.1 --json assets --jq -r '.assets[] | "| `\(.name)` | \(.size) 字节 | `\(.digest // "未提供")` |"'
+            cat /tmp/tail.md
+          } > /tmp/body.md
+          gh release edit v1.02.1 --title "✨🎉 PCL UL 1.02.1 正式版已发布 🎉✨" --notes-file /tmp/body.md
+
+      - name: Remove this workflow
+        run: |
+          set -euo pipefail
+          git config user.name "PCL UL Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git rm .github/workflows/format-1.02.1-notes.yml
+          git commit -m "Remove one-time release notes workflow"
+          git pull --rebase origin main
+          git push origin HEAD:main
