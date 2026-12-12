@@ -115,7 +115,8 @@ public partial class MySkin
                 ModBase.GetFileNameFromPath(address),
                 Lang.Text("Launch.Skin.SaveDialog.Filter"));
             if (!fileAddress.Contains(@"\")) return;
-            File.Delete(fileAddress);
+            // 【修复】不再在写入前删除目标文件：MyBitmap.Save 与 CopyFile 本身都会覆盖写入，
+            // 若后续写入失败（源皮肤失效、磁盘空间不足等），用户原有的同名文件会被白白删掉
             if (address.StartsWith(ModBase.pathImage))
             {
                 var image = new MyBitmap(address);
@@ -169,7 +170,17 @@ public partial class MySkin
                     Lang.Text("Launch.Skin.Load.Error.Corrupted", Address),
                     ModBase.LogLevel.Hint,
                     userSummary: Lang.Text("Launch.Skin.Load.Error.Corrupted", Address));
-                File.Delete(Address);
+                // 【修复】内置皮肤地址是 pack:// 资源 URI，File.Delete 会因非法字符再次抛出异常，
+                // 把「皮肤损坏」的提示掩盖成未捕获崩溃；只清理真实缓存文件，且清理失败不再外抛
+                if (!Address.StartsWith(ModBase.pathImage))
+                    try
+                    {
+                        File.Delete(Address);
+                    }
+                    catch (Exception deleteEx)
+                    {
+                        ModBase.Log(deleteEx, "删除无法加载的皮肤缓存失败", ModBase.LogLevel.Debug);
+                    }
                 return;
             }
 

@@ -38,6 +38,15 @@ public static class UpdateResumableDownload
         var partPath = output + ".part";
         Directory.CreateDirectory(Path.GetDirectoryName(output) ?? throw new IOException("更新路径无效"));
 
+        // 【修复】更新源没有提供 SHA256 时，无法确认遗留的 .part 属于当前版本：
+        // 旧版本残包的前缀拼接新包尾部后，长度恰好等于预期大小，会被当成完整更新执行。
+        // 无哈希时放弃断点续传，宁可重新下载也不产出无法校验的文件。
+        if (string.IsNullOrWhiteSpace(sha256) && File.Exists(partPath))
+        {
+            ModBase.Log("[Update] 当前更新源没有 SHA256，丢弃无法校验的断点文件并重新下载", ModBase.LogLevel.Debug);
+            TryDelete(partPath);
+        }
+
         if (File.Exists(output))
         {
             var outputLength = new FileInfo(output).Length;
