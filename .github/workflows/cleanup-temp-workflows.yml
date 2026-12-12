@@ -1,0 +1,42 @@
+name: Remove one-time beta.3 to beta.5 workflows
+
+on:
+  push:
+    paths:
+      - '.github/workflows/cleanup-temp-workflows.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Remove workflows
+        run: |
+          set -euo pipefail
+          git config user.name 'XiaoMianbao'
+          git config user.email '3605740274@qq.com'
+          git rm -f \
+            .github/workflows/build-beta3-arm64-net.yml \
+            .github/workflows/build-beta3-arm64.yml \
+            .github/workflows/build-beta3-x64-net.yml \
+            .github/workflows/build-beta3-x64.yml \
+            .github/workflows/cleanup-beta4-beta5-retry.yml \
+            .github/workflows/cleanup-beta4-beta5.yml \
+            .github/workflows/create-beta345-releases.yml \
+            .github/workflows/fix-beta3-meta.yml \
+            .github/workflows/release-beta3-record.yml \
+            .github/workflows/release-beta3-small.yml \
+            .github/workflows/release-beta345-slim.yml \
+            .github/workflows/release-beta4-full.yml \
+            .github/workflows/release-beta5-full.yml \
+            .github/workflows/upload-beta3-x64.yml
+          git commit -m 'Remove one-time beta.3 to beta.5 release workflows'
+          git push origin HEAD:main
