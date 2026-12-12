@@ -109,6 +109,7 @@ public partial class PageDownloadBedrock
         if (_isBusy)
             return;
 
+        PanBack.Visibility = Visibility.Collapsed;
         PanLoad.Visibility = Visibility.Visible;
         HideError();
         BtnDownload.IsEnabled = false;
@@ -154,6 +155,7 @@ public partial class PageDownloadBedrock
         finally
         {
             PanLoad.Visibility = Visibility.Collapsed;
+            PanBack.Visibility = Visibility.Visible;
             UpdateActionState();
         }
     }
