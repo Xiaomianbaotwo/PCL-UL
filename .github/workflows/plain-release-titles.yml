@@ -1,0 +1,33 @@
+name: Plain release titles
+
+# 一次性工作流：去掉 9 个 Release 标题里的 Emoji，只保留正文一级标题
+# 跑完删除本文件
+
+on:
+  push:
+    paths:
+      - .github/workflows/plain-release-titles.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  plain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Strip emoji from titles
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          R=Xiaomianbaotwo/PCL-UL
+
+          for tag in v1.02.1 v1.02.1-beta.5 v1.02.1-beta.4 v1.02.1-beta.3 \
+                     v1.02.1-beta.2 v1.02.1-beta.1 v1.02.0 v1.01.0 v1.00.0-beta.1; do
+            ver=${tag#v}
+            echo "=== $tag -> PCL UL $ver"
+            gh release edit "$tag" -R "$R" --title "PCL UL $ver"
+          done
+
+          gh release list -R "$R" --limit 12
