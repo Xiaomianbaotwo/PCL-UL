@@ -275,7 +275,10 @@ public static class ModJava
             case object _ when preference is UseRelativePath:
             {
                 var m = (UseRelativePath)preference;
-                if (!Files.IsPathWithinDirectory(m.RelativePath, Basics.ExecutableDirectory))
+                // 【修复】同上：校验也必须以启动器目录为基准，否则工作目录不同时会把合法的相对路径设置重置为“跟随全局”
+                if (!Files.IsPathWithinDirectory(
+                        Path.GetFullPath(Path.Combine(Basics.ExecutableDirectory, m.RelativePath)),
+                        Basics.ExecutableDirectory))
                     preference = new UseGlobalPreference();
 
                 break;
@@ -319,7 +322,9 @@ public static class ModJava
                     case object _ when instancePreference is UseRelativePath:
                     {
                         var m = (UseRelativePath)instancePreference;
-                        var javaExePath = Path.GetFullPath(m.RelativePath);
+                        // 【修复】相对路径必须以启动器目录为基准解析：原先 Path.GetFullPath(相对路径) 会按进程当前工作目录解析，
+                        // 从命令行、其他程序或“起始位置”不为空快捷方式启动时，合法的相对 Java 会被判为目录外而静默失效
+                        var javaExePath = Path.GetFullPath(Path.Combine(Basics.ExecutableDirectory, m.RelativePath));
                         if (Files.IsPathWithinDirectory(javaExePath, Basics.ExecutableDirectory))
                         {
                             var java = Javas.Get(javaExePath);
