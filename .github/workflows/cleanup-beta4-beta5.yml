@@ -1,0 +1,26 @@
+name: Clean beta.4 wrong assets and premature beta.5 release
+
+on:
+  push:
+    paths:
+      - '.github/workflows/cleanup-beta4-beta5.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clean
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release delete-asset v1.02.1-beta.4 b4-x64.exe --yes || true
+          gh release delete-asset v1.02.1-beta.4 b4-arm64.exe --yes || true
+          if gh release view v1.02.1-beta.5 >/dev/null 2>&1; then
+            gh release delete v1.02.1-beta.5 --yes
+          fi
+          echo 'beta.4 assets:'
+          gh release view v1.02.1-beta.4 --json assets --jq '.assets[].name'
