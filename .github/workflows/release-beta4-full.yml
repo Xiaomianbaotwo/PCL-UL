@@ -1,0 +1,100 @@
+name: PCL UL beta.4 release
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-beta4-full.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout beta.4
+        uses: actions/checkout@v4
+        with:
+          ref: v1.02.1-beta.4
+          fetch-depth: 1
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Create release record
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cat > notes.md <<'EOF'
+          PCL UL 1.02.1-beta.4 是 2026-12-11 的每日修复版本，修复启动器更新、皮肤保存与加载中的 4 个问题。
+
+          ## 新功能与改动
+
+          - 无新增功能，仅修复下列问题。
+
+          ## 已修复
+
+          本版共修复 4 个问题：
+
+          - *update*: “重启并安装”缺少 `return`，点击后会在启动更新器后继续执行完整更新流程；现已补上返回，避免重复启动更新器。
+          - *update*: 无 SHA256 的更新源会把遗留 `.part` 当作断点，旧包前缀与新包尾部拼成长度恰好符合预期后被当成完整更新；现在无哈希时直接丢弃 `.part` 重下。
+          - *skin*: 保存皮肤前先删除目标文件，写入失败会丢失用户原文件；现在由写入方直接覆盖，不再预删除。
+          - *skin*: 内置皮肤（`pack://` 资源）加载失败时，错误处理里再次 `File.Delete` 抛出非法路径异常，把“皮肤损坏”提示变成未捕获崩溃；现在只清理普通文件路径并捕获异常。
+
+          ## 资产
+
+          - `PCL2-UL-Beta-x64.exe`：Windows x64 精简版，约 25.6 MB。
+          - `PCL2-UL-Beta-ARM64.exe`：Windows on ARM 精简版，约 25.3 MB。
+          - `PCL2-UL-Beta-x64-With.NET.exe`：Windows x64，内置 .NET 10 运行时，约 190.0 MB。
+          - `PCL2-UL-Beta-ARM64-With.NET.exe`：Windows on ARM，内置 .NET 10 运行时，约 202.9 MB。
+          - `Source code (zip/tar.gz)`：由 GitHub 自动附带，不单独上传源码包。
+
+          ## 已知限制
+
+          - 当前构建环境为 Linux，WPF 界面未在 Windows 实机点按验证。
+          - Microsoft Store 客户端检测依赖 `Get-AppxPackage`，受限系统可能检测失败。
+          - 官方索引只提供当前最新正式版和预览版，不提供历史 BDS 版本列表。
+          - 未对真实 Windows 服务端执行启动、端口监听和世界创建测试。
+          - 未在真实 Windows 环境复现更新中断、皮肤资源缺失等触发场景。
+          EOF
+          gh release create v1.02.1-beta.4 --title 'PCL UL 1.02.1-beta.4' --notes-file notes.md --prerelease || gh release edit v1.02.1-beta.4 --notes-file notes.md
+
+      - name: Build and upload x64 slim
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          dotnet publish 'Plain Craft Launcher 2/Plain Craft Launcher 2.csproj' -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableWindowsTargeting=true -o out/x64
+          mv out/x64/PCLUL.exe out/PCL2-UL-Beta-x64.exe
+          gh release upload v1.02.1-beta.4 out/PCL2-UL-Beta-x64.exe --clobber
+
+      - name: Build and upload ARM64 slim
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          dotnet publish 'Plain Craft Launcher 2/Plain Craft Launcher 2.csproj' -c Release -r win-arm64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableWindowsTargeting=true -o out/arm64
+          mv out/arm64/PCLUL.exe out/PCL2-UL-Beta-ARM64.exe
+          gh release upload v1.02.1-beta.4 out/PCL2-UL-Beta-ARM64.exe --clobber
+
+      - name: Build and upload x64 With.NET
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          dotnet publish 'Plain Craft Launcher 2/Plain Craft Launcher 2.csproj' -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableWindowsTargeting=true -o out/x64net
+          mv out/x64net/PCLUL.exe out/PCL2-UL-Beta-x64-With.NET.exe
+          gh release upload v1.02.1-beta.4 out/PCL2-UL-Beta-x64-With.NET.exe --clobber
+
+      - name: Build and upload ARM64 With.NET
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          dotnet publish 'Plain Craft Launcher 2/Plain Craft Launcher 2.csproj' -c Release -r win-arm64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableWindowsTargeting=true -o out/arm64net
+          mv out/arm64net/PCLUL.exe out/PCL2-UL-Beta-ARM64-With.NET.exe
+          gh release upload v1.02.1-beta.4 out/PCL2-UL-Beta-ARM64-With.NET.exe --clobber
+          gh release view v1.02.1-beta.4 --json assets --jq '.assets[].name'
