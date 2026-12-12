@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using PCL.Core.App;
@@ -16,7 +16,7 @@ public static class UpdateManager
     ///     更新文件先下载到 PCL 目录，避免覆盖正在运行的 exe。
     /// </summary>
     public static readonly string UpdateDownloadPath =
-        Path.Combine(ModBase.exePath, "PCL", "PCLUL-update.exe");
+        Path.Combine(ModBase.DataPath, "PCLUL-update.exe");
 
     public static UpdatesWrapperModel remoteServer = new(new List<IUpdateSource>
     {
@@ -287,3 +287,4 @@ public static class UpdateManager
         // FLT 定制：此提示已移除
     }
 }
+

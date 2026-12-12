@@ -9,25 +9,10 @@
         <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                               x:Name="PanBack">
             <StackPanel Orientation="Vertical" Margin="5">
-                <local:MyCard Margin="20,20,20,0" Title="{DynamicResource Download.Bedrock.Intro.Title}">
+                <local:MyCard Margin="20,20,20,0" Title="{DynamicResource Download.Bedrock.Select.Title}">
                     <StackPanel Margin="25,40,18,20">
-                        <TextBlock Text="{DynamicResource Download.Bedrock.Intro.Description}" TextWrapping="Wrap" />
-                        <local:MyHint x:Name="HintOfficial" Margin="0,12,0,0" Theme="Blue"
-                                      Text="{DynamicResource Download.Bedrock.Intro.OfficialHint}" />
-                        <local:MyButton x:Name="BtnOfficial" MinWidth="150" Height="32" Margin="0,10,0,0"
-                                        HorizontalAlignment="Left"
-                                        Text="{DynamicResource Download.Bedrock.Intro.OpenOfficial}" />
-                        <TextBlock Margin="0,10,0,0" Opacity="0.65" TextWrapping="Wrap"
-                                   Text="{DynamicResource Download.Bedrock.Intro.ClientNote}" />
-                    </StackPanel>
-                </local:MyCard>
-
-                <local:MyCard Margin="20,15,20,0" Title="{DynamicResource Download.Bedrock.Select.Title}">
-                    <StackPanel Margin="25,40,18,20">
-                        <Grid Margin="0,0,0,12">
+                        <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="150" />
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="150" />
                                 <ColumnDefinition Width="*" />
@@ -36,19 +21,28 @@
                             <TextBlock Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0"
                                        Text="{DynamicResource Download.Bedrock.Select.Platform}" />
                             <local:MyComboBox Grid.Column="1" x:Name="ComboPlatform" Height="30" />
-                            <TextBlock Grid.Column="2" VerticalAlignment="Center" Margin="18,0,8,0"
-                                       Text="{DynamicResource Download.Bedrock.Select.Channel}" />
-                            <local:MyComboBox Grid.Column="3" x:Name="ComboChannel" Height="30" />
-                            <local:MyButton Grid.Column="5" x:Name="BtnRefresh" MinWidth="92" Height="30"
+                            <local:MyButton Grid.Column="3" x:Name="BtnRefresh" MinWidth="92" Height="30"
                                             Text="{DynamicResource Download.Bedrock.Select.Refresh}" />
                         </Grid>
 
+                        <Border Height="240" CornerRadius="4" Background="{StaticResource ColorBrush7}">
+                            <local:MyScrollViewer VerticalScrollBarVisibility="Auto"
+                                                  HorizontalScrollBarVisibility="Disabled">
+                                <StackPanel x:Name="PanVersionList" Margin="4,4,4,4" />
+                            </local:MyScrollViewer>
+                        </Border>
+
+                        <local:MyHint x:Name="HintCache" Margin="0,10,0,0" Theme="Yellow" Visibility="Collapsed" />
+                    </StackPanel>
+                </local:MyCard>
+
+                <local:MyCard Margin="20,15,20,0" Title="{DynamicResource Download.Bedrock.Install.CardTitle}">
+                    <StackPanel Margin="25,40,18,20">
                         <TextBlock x:Name="LabVersion" FontSize="19" FontWeight="SemiBold"
                                    Text="{DynamicResource Download.Bedrock.Select.Loading}" />
                         <TextBlock x:Name="LabMeta" Margin="0,7,0,0" Opacity="0.7" TextWrapping="Wrap"
                                    Text="{DynamicResource Download.Bedrock.Select.Loading}" />
                         <local:MyHint x:Name="HintSelection" Margin="0,10,0,0" Theme="Blue" Visibility="Collapsed" />
-                        <local:MyHint x:Name="HintCache" Margin="0,10,0,0" Theme="Yellow" Visibility="Collapsed" />
 
                         <Grid Margin="0,14,0,0">
                             <Grid.ColumnDefinitions>
@@ -111,31 +105,6 @@
                             <local:MyButton Grid.Column="3" x:Name="BtnCopyCommand" MinWidth="130" Height="32"
                                             Margin="8,0,0,0" Visibility="Collapsed"
                                             Text="{DynamicResource Download.Bedrock.Install.CopyCommand}" />
-                        </Grid>
-                    </StackPanel>
-                </local:MyCard>
-
-                <local:MyCard Margin="20,15,20,0" Title="{DynamicResource Download.Bedrock.Client.Title}">
-                    <StackPanel Margin="25,40,18,20">
-                        <TextBlock x:Name="LabClient" TextWrapping="Wrap"
-                                   Text="{DynamicResource Download.Bedrock.Client.Detecting}" />
-                        <local:MyHint x:Name="HintClient" Margin="0,10,0,0" Theme="Blue"
-                                      Text="{DynamicResource Download.Bedrock.Client.Hint}" />
-                        <Grid Margin="0,14,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <local:MyButton Grid.Column="0" x:Name="BtnClientStore" MinWidth="160" Height="32"
-                                            ColorType="Highlight"
-                                            Text="{DynamicResource Download.Bedrock.Client.OpenStore}" />
-                            <local:MyButton Grid.Column="1" x:Name="BtnClientLaunch" MinWidth="130" Height="32"
-                                            Margin="8,0,0,0" IsEnabled="False"
-                                            Text="{DynamicResource Download.Bedrock.Client.Launch}" />
-                            <local:MyButton Grid.Column="2" x:Name="BtnClientRefresh" MinWidth="104" Height="32"
-                                            Margin="8,0,0,0" HorizontalAlignment="Left"
-                                            Text="{DynamicResource Download.Bedrock.Client.Refresh}" />
                         </Grid>
                     </StackPanel>
                 </local:MyCard>

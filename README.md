@@ -81,6 +81,6 @@ dotnet publish "Plain Craft Launcher 2/Plain Craft Launcher 2.csproj" -c Release
 - `Plain Craft Launcher 2/`：沿用《PCL 分发有限许可》与《PCL 存储库合理使用指南》
 - 其余目录（含本项目新增与修改的部分）：[Apache License 2.0](LICENSE)
 
-上游作者为龙腾猫跃（成都瓜皮龙科技有限公司）。「关于」页保留了原作者署名与赞助入口，PCL UL 与 PCL 官方、PCL CE 开发团队均无从属关系。
+上游作者为龙腾猫跃。「关于」页保留了原作者署名与赞助入口，PCL UL 与 PCL 官方、PCL CE 开发团队均无从属关系。
 
 本项目完整源代码已托管在本仓库，构建方式见上方「编译」一节。

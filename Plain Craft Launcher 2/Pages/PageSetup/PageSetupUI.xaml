@@ -166,13 +166,20 @@
                     <Grid.RowDefinitions>
                         <RowDefinition SharedSizeGroup="FontSelector" Height="30" />
                         <RowDefinition Height="10" />
+                        <RowDefinition SharedSizeGroup="FontSelector" Height="30" />
+                        <RowDefinition Height="10" />
                         <RowDefinition SharedSizeGroup="FontSelector" />
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{DynamicResource Setup.Ui.Font.Global}" />
-                    <local:FontSelector Grid.Row="0" Grid.Column="2" x:Name="ComboUiFont" Tooltip="{DynamicResource Setup.Ui.Font.Global.ToolTip}"
+                    <TextBlock Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Text="{DynamicResource Setup.Ui.Font.Chinese}" />
+                    <local:FontSelector Grid.Row="0" Grid.Column="2" x:Name="ComboUiFont" Kind="Chinese"
+                                        Tooltip="{DynamicResource Setup.Ui.Font.Chinese.ToolTip}"
                                         SelectionChanged="ComboFontChange" />
-                    <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{DynamicResource Setup.Ui.Font.Motd}" />
-                    <local:FontSelector Grid.Row="2" Grid.Column="2" x:Name="ComboUiMotdFont"
+                    <TextBlock Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Text="{DynamicResource Setup.Ui.Font.Latin}" />
+                    <local:FontSelector Grid.Row="2" Grid.Column="2" x:Name="ComboUiLatinFont" Kind="Latin"
+                                        Tooltip="{DynamicResource Setup.Ui.Font.Latin.ToolTip}"
+                                        SelectionChanged="ComboLatinFontChange" />
+                    <TextBlock Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Text="{DynamicResource Setup.Ui.Font.Motd}" />
+                    <local:FontSelector Grid.Row="4" Grid.Column="2" x:Name="ComboUiMotdFont"
                                         Tooltip="{DynamicResource Setup.Ui.Font.Motd.ToolTip}" SelectionChanged="ComboMotdFontChange" />
                 </Grid>
             </local:MyCard>

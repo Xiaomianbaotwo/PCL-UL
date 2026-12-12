@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Windows.Controls;
 using NAudio;
 using NAudio.Wave;
@@ -161,7 +161,7 @@ public static class ModMusic
             if (musicAllList is null)
             {
                 musicAllList = new List<string>();
-                var musicDir = Path.Combine(ModBase.exePath, "PCL", "Musics");
+                var musicDir = Path.Combine(ModBase.DataPath, "Musics");
                 Directory.CreateDirectory(musicDir);
                 foreach (var file in ModBase.EnumerateFiles(musicDir))
                 {
@@ -470,3 +470,4 @@ public static class ModMusic
 
     #endregion
 }
+

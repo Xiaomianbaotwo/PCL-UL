@@ -44,15 +44,29 @@ public static class LocalizationFontService
     /// <summary>
     ///     生成启动器 UI 使用的 FontFamily。
     /// </summary>
-    /// <param name="customFontName">用户自定义字体。为空时使用当前语言默认字体链。</param>
+    /// <param name="cjkFontName">用户自定义的中文字体。为空时使用当前语言默认中文字体。</param>
+    /// <param name="latinFontName">用户自定义的西文字体。为空时使用内置的 PCL English。</param>
     /// <param name="language">目标语言。为空时使用当前 UI 语言。</param>
-    public static FontFamily BuildLaunchFontFamily(string? customFontName = null, LocalizationLanguage? language = null)
+    /// <remarks>
+    ///     字体链顺序为「西文字体 → 中文字体 → 语言默认字体链」。WPF 在渲染时按字形逐个回退，
+    ///     因此西文字体只提供拉丁字母、数字与符号的字形，汉字会继续向后回退到中文字体，
+    ///     从而做到中西文分别使用各自选择的字体。
+    /// </remarks>
+    public static FontFamily BuildLaunchFontFamily(string? cjkFontName = null, string? latinFontName = null,
+        LocalizationLanguage? language = null)
     {
         language ??= LocalizationService.CurrentLanguage;
 
-        var familyNames = string.IsNullOrWhiteSpace(customFontName)
-            ? _GetDefaultFamilyNames(language.FontProfile)
-            : _GetCustomFamilyNames(customFontName, language.FontProfile);
+        var familyNames = new List<string>
+        {
+            string.IsNullOrWhiteSpace(latinFontName) ? PclEnglishFont : _EscapeFontFamilyName(latinFontName)
+        };
+
+        if (!string.IsNullOrWhiteSpace(cjkFontName)) familyNames.Add(_EscapeFontFamilyName(cjkFontName));
+
+        foreach (var fallback in _GetDefaultFamilyNames(language.FontProfile))
+            if (!familyNames.Contains(fallback, StringComparer.OrdinalIgnoreCase))
+                familyNames.Add(fallback);
 
         return new FontFamily(_ApplicationPackUri, string.Join(", ", familyNames));
     }
@@ -76,11 +90,12 @@ public static class LocalizationFontService
     /// <summary>
     ///     应用启动器 UI 字体。
     /// </summary>
-    public static void ApplyLaunchFont(string? customFontName = null, LocalizationLanguage? language = null)
+    public static void ApplyLaunchFont(string? cjkFontName = null, string? latinFontName = null,
+        LocalizationLanguage? language = null)
     {
         var app = Application.Current ?? Lifecycle.CurrentApplication;
 
-        var fontFamily = BuildLaunchFontFamily(customFontName, language);
+        var fontFamily = BuildLaunchFontFamily(cjkFontName, latinFontName, language);
         if (!app.Dispatcher.CheckAccess())
         {
             app.Dispatcher.Invoke(() => app.Resources["LaunchFontFamily"] = fontFamily);
@@ -140,15 +155,6 @@ public static class LocalizationFontService
             _ =>
                 ["Segoe UI", "Microsoft YaHei UI"]
         };
-    }
-
-    private static IReadOnlyList<string> _GetCustomFamilyNames(string customFontName, LocalizationFontProfile profile)
-    {
-        var familyNames = _GetDefaultFamilyNames(profile)
-            .Where(name => !string.Equals(name, PclEnglishFont, StringComparison.OrdinalIgnoreCase))
-            .ToList();
-        familyNames.Insert(0, _EscapeFontFamilyName(customFontName));
-        return familyNames.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
     private static string _EscapeFontFamilyName(string name)

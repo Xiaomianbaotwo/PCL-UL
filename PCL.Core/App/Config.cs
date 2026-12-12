@@ -93,6 +93,12 @@ public static partial class Config
         [ConfigItem<string>("BedrockInstallFolder", "")] public partial string BedrockInstallFolder { get; set; }
 
         /// <summary>
+        /// PCL UL：Minecraft 基岩版服务端下载镜像。留空时直接使用 minecraft.net 官方地址；
+        /// 填写镜像根地址后优先走镜像，镜像失败会自动回退官方地址。
+        /// </summary>
+        [ConfigItem<string>("BedrockMirror", "")] public partial string BedrockMirror { get; set; }
+
+        /// <summary>
         /// 第三方资源配置。
         /// </summary>
         [ConfigGroup("Comp")] partial class CompConfigGroup
@@ -243,9 +249,14 @@ public static partial class Config
         [ConfigItem<bool>("UiLogoLeft", false, ConfigSource.Local)] public partial bool TopBarLeftAlign { get; set; }
 
         /// <summary>
-        /// 全局字体。
+        /// 全局字体（中文字符）。
         /// </summary>
         [ConfigItem<string>("UiFont", "", ConfigSource.Local)] public partial string Font { get; set; }
+
+        /// <summary>
+        /// 全局字体（西文字符）。
+        /// </summary>
+        [ConfigItem<string>("UiLatinFont", "", ConfigSource.Local)] public partial string LatinFont { get; set; }
 
         /// <summary>
         /// MOTD 字体。
