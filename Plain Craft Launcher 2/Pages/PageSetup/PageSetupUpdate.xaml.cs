@@ -162,7 +162,14 @@ public partial class PageSetupUpdate
 
     private void BtnUpdate_Click(object sender, MouseButtonEventArgs e)
     {
-        if (UpdateManager.isUpdateWaitingRestart) UpdateManager.UpdateRestart(true);
+        if (UpdateManager.isUpdateWaitingRestart)
+        {
+            // 【修复】此处原本缺少 return，重启安装后仍会继续执行下面的 UpdateStart，
+            // 导致重复进入更新流程、重复启动更新器，并可能与正在替换的更新文件竞争
+            UpdateManager.UpdateRestart(true);
+            return;
+        }
+
         // 开始更新流程
         UpdateManager.UpdateStart(UpdateEnums.UpdateType.UpdateNow);
     }
