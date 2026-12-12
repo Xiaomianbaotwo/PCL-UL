@@ -1,0 +1,39 @@
+name: Format release titles
+
+# 一次性工作流：把 8 个 Release 标题统一成「正式版 🎉 / 测试版 🧪」格式
+# 跑完删除本文件
+
+on:
+  push:
+    paths:
+      - .github/workflows/format-release-titles.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Apply unified titles
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          R=Xiaomianbaotwo/PCL-UL
+
+          gh release edit v1.02.1-beta.5 -R "$R" --title "🧪 PCL UL 1.02.1-beta.5"
+          gh release edit v1.02.1-beta.4 -R "$R" --title "🧪 PCL UL 1.02.1-beta.4"
+          gh release edit v1.02.1-beta.3 -R "$R" --title "🧪 PCL UL 1.02.1-beta.3"
+          gh release edit v1.02.1-beta.2 -R "$R" --title "🧪 PCL UL 1.02.1-beta.2"
+          gh release edit v1.02.1-beta.1 -R "$R" --title "🧪 PCL UL 1.02.1-beta.1"
+
+          gh release edit v1.02.0 -R "$R" --title "🎉 PCL UL 1.02.0"
+          gh release edit v1.01.0 -R "$R" --title "🎉 PCL UL 1.01.0"
+
+          # 1.00.0-beta.1 是测试版但漏标了预发行，一并修正
+          gh release edit v1.00.0-beta.1 -R "$R" --title "🧪 PCL UL 1.00.0-beta.1" --prerelease
+
+          echo "done"
+          gh release list -R "$R" --limit 10
