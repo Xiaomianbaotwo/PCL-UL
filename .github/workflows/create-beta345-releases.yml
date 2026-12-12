@@ -1,0 +1,126 @@
+name: Create PCL UL beta.3 to beta.5 releases
+
+on:
+  push:
+    paths:
+      - '.github/workflows/create-beta345-releases.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download assets
+        run: |
+          set -euo pipefail
+          mkdir -p assets/b3 assets/b4 assets/b5
+          curl --http1.1 -L --fail --retry 5 -o assets/b3/PCL2-UL-Beta-x64.exe 'https://aka.doubaocdn.com/s/rOik2xx4oi'
+          curl --http1.1 -L --fail --retry 5 -o assets/b3/PCL2-UL-Beta-ARM64.exe 'https://aka.doubaocdn.com/s/D31of7hKPn'
+          curl --http1.1 -L --fail --retry 5 -o assets/b3/PCL2-UL-Beta-x64-With.NET.exe 'https://aka.doubaocdn.com/s/C4WrR6EylX'
+          curl --http1.1 -L --fail --retry 5 -o assets/b3/PCL2-UL-Beta-ARM64-With.NET.exe 'https://aka.doubaocdn.com/s/DjacwDc8VA'
+          curl --http1.1 -L --fail --retry 5 -o assets/b4/PCL2-UL-Beta-x64.exe 'https://aka.doubaocdn.com/s/q8tHLVMjVY'
+          curl --http1.1 -L --fail --retry 5 -o assets/b4/PCL2-UL-Beta-ARM64.exe 'https://aka.doubaocdn.com/s/kFCFn1AgOP'
+          curl --http1.1 -L --fail --retry 5 -o assets/b4/PCL2-UL-Beta-x64-With.NET.exe 'https://aka.doubaocdn.com/s/dvMW9S9Zjk'
+          curl --http1.1 -L --fail --retry 5 -o assets/b4/PCL2-UL-Beta-ARM64-With.NET.exe 'https://aka.doubaocdn.com/s/rz3fs0zyVI'
+          curl --http1.1 -L --fail --retry 5 -o assets/b5/PCL2-UL-Beta-x64.exe 'https://aka.doubaocdn.com/s/DrhwD8INPl'
+          curl --http1.1 -L --fail --retry 5 -o assets/b5/PCL2-UL-Beta-ARM64.exe 'https://aka.doubaocdn.com/s/zlqg6K4NSq'
+          curl --http1.1 -L --fail --retry 5 -o assets/b5/PCL2-UL-Beta-x64-With.NET.exe 'https://aka.doubaocdn.com/s/bAr6Bin5Mm'
+          curl --http1.1 -L --fail --retry 5 -o assets/b5/PCL2-UL-Beta-ARM64-With.NET.exe 'https://aka.doubaocdn.com/s/max64xFO8Z'
+          ls -l assets/b3 assets/b4 assets/b5
+
+      - name: Create releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cat > notes-b3.md <<'EOF'
+          PCL UL 1.02.1-beta.3 是 2026-12-10 的每日修复版本，本版修复基岩版服务端下载、安装保护与缓存清理中的 3 个问题。
+
+          ## 新功能与改动
+
+          - 无新增功能，仅修正既有行为。
+
+          ## 已修复
+
+          - 基岩版下载索引不再强制要求预览版条目；预览缺失时正式版仍可下载，对应平台显示“暂无可用版本”。
+          - 本地版本缓存同步放宽校验，预览条目缺失时仍可离线显示。
+          - 更新基岩版服务端时保护 `packetlimitconfig.json`，避免用户限速配置被覆盖。
+          - 删除缓存或断点时补捕 `UnauthorizedAccessException`，避免错误处理再次抛异常。
+
+          ## 资产
+
+          - `PCL2-UL-Beta-x64.exe`：Windows x64 精简版，约 25.6 MB。
+          - `PCL2-UL-Beta-ARM64.exe`：Windows on ARM 精简版，约 25.3 MB。
+          - `PCL2-UL-Beta-x64-With.NET.exe`：Windows x64，内置 .NET 10 运行时，约 190.0 MB。
+          - `PCL2-UL-Beta-ARM64-With.NET.exe`：Windows on ARM，内置 .NET 10 运行时，约 202.9 MB。
+          - `Source code (zip/tar.gz)`：由 GitHub 自动附带，不单独上传源码包。
+
+          ## 已知限制
+
+          - 当前构建环境为 Linux，WPF 界面未在 Windows 实机点按验证。
+          - 未在真实 Windows 环境复现索引缺预览条目、只读缓存文件两个触发场景。
+          EOF
+
+          cat > notes-b4.md <<'EOF'
+          PCL UL 1.02.1-beta.4 是 2026-12-11 的每日修复版本，本版修复启动器更新、皮肤保存与加载中的 4 个问题。
+
+          ## 新功能与改动
+
+          - 无新增功能，仅修正既有行为。
+
+          ## 已修复
+
+          - “重启并安装”补上缺失的 `return`，避免安装后再次进入完整更新流程。
+          - 无 SHA256 时不再复用遗留 `.part`，避免旧包前缀与新包尾部拼接后被当成完整更新。
+          - 保存皮肤不再预先删除目标文件，避免写入失败时丢失用户原文件。
+          - 内置皮肤（`pack://` 资源）加载失败时不再二次抛异常，避免“皮肤损坏”变成未捕获崩溃。
+
+          ## 资产
+
+          - `PCL2-UL-Beta-x64.exe`：Windows x64 精简版，约 25.6 MB。
+          - `PCL2-UL-Beta-ARM64.exe`：Windows on ARM 精简版，约 25.3 MB。
+          - `PCL2-UL-Beta-x64-With.NET.exe`：Windows x64，内置 .NET 10 运行时，约 190.0 MB。
+          - `PCL2-UL-Beta-ARM64-With.NET.exe`：Windows on ARM，内置 .NET 10 运行时，约 202.9 MB。
+          - `Source code (zip/tar.gz)`：由 GitHub 自动附带，不单独上传源码包。
+
+          ## 已知限制
+
+          - 当前构建环境为 Linux，WPF 界面未在 Windows 实机点按验证。
+          - 未在真实 Windows 环境复现更新中断、皮肤资源缺失等触发场景。
+          EOF
+
+          cat > notes-b5.md <<'EOF'
+          PCL UL 1.02.1-beta.5 是 2026-12-12 的每日修复版本，本版修复实例 Java 路径解析与更新页交互中的 3 个问题。
+
+          ## 新功能与改动
+
+          - 无新增功能，仅修正既有行为。
+
+          ## 已修复
+
+          - 实例“相对路径 Java”改为以启动器目录为基准解析，避免工作目录不同导致设置被静默重置。
+          - 每次检查更新前清空上一轮结果，避免检查失败后继续显示旧版本卡片与旧日志。
+          - 更新进度刷新改为异步等待，避免下载期间设置页卡死。
+
+          ## 资产
+
+          - `PCL2-UL-Beta-x64.exe`：Windows x64 精简版，约 25.6 MB。
+          - `PCL2-UL-Beta-ARM64.exe`：Windows on ARM 精简版，约 25.3 MB。
+          - `PCL2-UL-Beta-x64-With.NET.exe`：Windows x64，内置 .NET 10 运行时，约 190.0 MB。
+          - `PCL2-UL-Beta-ARM64-With.NET.exe`：Windows on ARM，内置 .NET 10 运行时，约 202.9 MB。
+          - `Source code (zip/tar.gz)`：由 GitHub 自动附带，不单独上传源码包。
+
+          ## 已知限制
+
+          - 当前构建环境为 Linux，WPF 界面未在 Windows 实机点按验证。
+          - 未在真实 Windows 环境复现工作目录差异、更新检查中途失败等触发场景。
+          EOF
+
+          gh release create v1.02.1-beta.3 --title 'PCL UL 1.02.1-beta.3' --notes-file notes-b3.md --prerelease assets/b3/*.exe
+          gh release create v1.02.1-beta.4 --title 'PCL UL 1.02.1-beta.4' --notes-file notes-b4.md --prerelease assets/b4/*.exe
+          gh release create v1.02.1-beta.5 --title 'PCL UL 1.02.1-beta.5' --notes-file notes-b5.md --prerelease assets/b5/*.exe
