@@ -1,6 +1,5 @@
 name: 翻译反馈
 description: 报告翻译缺失、错译、术语不统一或界面显示问题
-labels: ["status:waiting"]
 title: "[翻译] "
 body:
   - type: markdown
