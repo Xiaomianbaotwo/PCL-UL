@@ -38,11 +38,28 @@ public static class UpdateHelper
         }
         catch (Exception ex)
         {
-            // 出错：恢复原文件并返回异常
-            if (File.Exists(backup) && !File.Exists(target)) File.Move(backup, target);
+            // 【修复】替换失败时必须用备份把目标文件恢复原样。
+            // 原先只有“目标文件不存在”才恢复，而复制中途失败会留下半截文件，
+            // 此时会跳过恢复，并在末尾把唯一的备份删掉，导致启动器原 exe 永久丢失。
+            if (File.Exists(backup))
+            {
+                try
+                {
+                    File.Copy(backup, target, true);
+                }
+                catch (Exception restoreEx)
+                {
+                    // 恢复也失败：保留备份文件，交给上层提示用户手动恢复
+                    return new IOException($"替换启动器失败，且自动恢复失败；原文件备份保留在 {backup}",
+                        new AggregateException(ex, restoreEx));
+                }
+            }
+
             lastEx = ex;
         }
-        if (File.Exists(backup)) File.Delete(backup); // 删除备份文件
+
+        // 【修复】只有替换成功才删除备份；失败时保留，避免原文件无从恢复。
+        if (lastEx is null && File.Exists(backup)) File.Delete(backup);
         return lastEx;
     }
 }

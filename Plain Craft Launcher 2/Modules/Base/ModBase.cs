@@ -977,7 +977,35 @@ public static class ModBase
         // 确保目录存在
         Directory.CreateDirectory(GetPathFromFullPath(filePath));
         // 写入文件
-        File.WriteAllBytes(filePath, content);
+        // 【修复】原先直接 WriteAllBytes，写入途中崩溃或断电会在原位置留下半截文件，
+        // 配置、皮肤缓存、更新产物等会直接损坏。改为与文本写入一致：先写临时文件再原子替换。
+        if (append && File.Exists(filePath))
+        {
+            using (var stream = new FileStream(filePath, FileMode.Append, FileAccess.Write, FileShare.Read))
+            {
+                stream.Write(content, 0, content.Length);
+            }
+
+            return;
+        }
+
+        var tempPath = filePath + ".pcltmp." + Guid.NewGuid().ToString("N");
+        try
+        {
+            File.WriteAllBytes(tempPath, content);
+            File.Move(tempPath, filePath, true);
+        }
+        finally
+        {
+            try
+            {
+                if (File.Exists(tempPath)) File.Delete(tempPath);
+            }
+            catch (IOException)
+            {
+                // 临时文件清理失败不影响写入结果
+            }
+        }
     }
 
     /// <summary>
@@ -1382,11 +1410,13 @@ public static class ModBase
             {
                 using (var decompressStream = new GZipStream(compressedFile, CompressionMode.Decompress))
                 {
+                    // 【修复】原先用 OpenOrCreate，覆盖已有文件时不会截断；新内容比旧文件短会残留尾部旧字节，
+                    // 解压出的文件被悄悄污染。改为 Create，确保写入的是完整的新内容。
                     using (var extractFileStream =
                            new FileStream(
                                Path.Combine(destDirectory,
                                    GetFileNameFromPath(compressFilePath).ToLower().Replace(".tar", "")
-                                       .Replace(".gz", "")), FileMode.OpenOrCreate, FileAccess.Write))
+                                       .Replace(".gz", "")), FileMode.Create, FileAccess.Write))
                     {
                         decompressStream.CopyTo(extractFileStream);
                     }
@@ -1425,6 +1455,26 @@ public static class ModBase
     {
         if (!Directory.Exists(path))
             return 0;
+        // 【修复】目标本身是目录联接或符号链接时，只删除链接本身，绝不能递归进入它指向的真实目录。
+        // 原先会先枚举并删除子文件，实例目录里只要有一个指向其他盘的联接，
+        // 删除实例就会把链接目标里的真实文件一起清空，造成不可恢复的数据丢失。
+        try
+        {
+            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+            {
+                Log($"目标为目录联接或符号链接，仅删除链接本身（{path}）", LogLevel.Developer);
+                Directory.Delete(path, false);
+                return 0;
+            }
+        }
+        catch (Exception ex)
+        {
+            if (ignoreIssue)
+                Log(ex, $"检查目录链接属性失败，继续按普通目录删除（{path}）");
+            else
+                throw;
+        }
+
         var deletedCount = 0;
         string[] files;
         try
