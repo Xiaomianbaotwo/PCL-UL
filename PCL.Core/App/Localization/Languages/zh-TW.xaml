@@ -2431,6 +2431,7 @@
     <sys:String x:Key="Select.Instance.Card.Modable">可安裝模組</sys:String>
     <sys:String x:Key="Select.Instance.Card.NeoForge">NeoForge 實例</sys:String>
     <sys:String x:Key="Select.Instance.Card.Quilt">Quilt 實例</sys:String>
+    <sys:String x:Key="Select.BedrockClient.Title">Minecraft for Windows</sys:String>     <sys:String x:Key="Select.BedrockClient.Info">已安裝用戶端版本 {0}，點擊啟動</sys:String>
     <sys:String x:Key="Select.Instance.Card.Regular">一般實例</sys:String>
 
     <!-- Select.Instance.Description -->
@@ -2981,6 +2982,10 @@
     <sys:String x:Key="Setup.Ui.Error.TitleImageResizeInvalidFormat">調整標題列圖片失敗。該圖片檔案可能並非標準格式。請使用小畫家開啟並重新儲存該檔案後再試。</sys:String>
     <sys:String x:Key="Setup.Ui.Font.Global">全域</sys:String>
     <sys:String x:Key="Setup.Ui.Font.Global.ToolTip">全域預設字型</sys:String>
+    <sys:String x:Key="Setup.Ui.Font.Chinese">中文</sys:String>
+    <sys:String x:Key="Setup.Ui.Font.Chinese.ToolTip">中文字型，僅列出包含漢字的字型，僅作用於漢字等東亞字元</sys:String>
+    <sys:String x:Key="Setup.Ui.Font.Latin">西文</sys:String>
+    <sys:String x:Key="Setup.Ui.Font.Latin.ToolTip">西文字型，僅列出不含漢字的字型，僅作用於英文字母、數字與符號</sys:String>
     <sys:String x:Key="Setup.Ui.Font.Motd">MOTD</sys:String>
     <sys:String x:Key="Setup.Ui.Font.Motd.ToolTip">格式化程式碼文字字型，用於伺服器狀態資訊等內容</sys:String>
     <sys:String x:Key="Setup.Ui.Font.Title">字型</sys:String>
@@ -3616,4 +3621,91 @@
     <sys:String x:Key="Watcher.WindowLoaded">Minecraft 視窗已載入：{0}（{1}）</sys:String>
     <sys:String x:Key="Watcher.WindowMaximized">已最大化 Minecraft 視窗：{0}</sys:String>
 
+
+    <!-- PCL UL：更新加速與回饋頁 -->
+    <sys:String x:Key="Setup.Update.Acceleration.Title">GitHub 下載加速</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Description">更新檔案來自 GitHub Release。中國大陸直連可能很慢或中斷，可選擇一個公共加速節點；這些節點只轉發公開檔案，不會接觸你的帳號或 Token。下載會按「目前選擇 → 直連 → 其他預設」的順序自動回退。</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Auto">自動選擇（依次嘗試所有預設）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.Ghfast">ghfast.top（全球 CDN）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyCom">gh-proxy.com（GH-Proxy）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyNet">ghproxy.net（日本大阪）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyOrg">gh-proxy.org（GH-Proxy 備用）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Preset.GhProxyImciel">ghproxy.imciel.com（公共節點）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Direct">直連 GitHub（不用加速）</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.Custom">自訂加速前綴</sys:String>
+    <sys:String x:Key="Setup.Update.Acceleration.CustomHint">只填前綴，例如 https://ghfast.top/；也可以填寫含 {url} 的模板。留空時會自動回退到直連。</sys:String>
+    <sys:String x:Key="Setup.Feedback.Submit.New">新回饋</sys:String>
+    <sys:String x:Key="Setup.Feedback.Submit.Refresh">重新整理列表</sys:String>
+    <sys:String x:Key="Setup.Feedback.Count">共 {0} 條回饋</sys:String>
+    <sys:String x:Key="Setup.Feedback.Empty">還沒有回饋。點擊上方「新回饋」提交第一條。</sys:String>
+
+    <!-- PCL UL：基岩版伺服器下載 -->
+    <sys:String x:Key="Download.Left.Bedrock">Bedrock</sys:String>
+    <sys:String x:Key="Download.Bedrock.Intro.Title">Minecraft 基岩版伺服器</sys:String>
+    <sys:String x:Key="Download.Bedrock.Intro.Description">從 Mojang 官方下載索引取得 Bedrock Dedicated Server，支援正式版與預覽版、Windows 與 Linux，包含斷點續傳、MD5 與 ZIP 校驗、安裝和啟動入口。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Intro.OfficialHint">下載來源只使用 minecraft.net 官方位址，不經過第三方鏡像，也不會下載繞過 Microsoft Store 的用戶端安裝包。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Intro.OpenOfficial">開啟官方下載頁</sys:String>
+    <sys:String x:Key="Download.Bedrock.Intro.ClientNote">說明：Windows 基岩版用戶端由 Microsoft Store 分發，本頁提供的是官方免費伺服器；用戶端請從 Microsoft Store 安裝。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Select.Title">版本選擇</sys:String>
+    <sys:String x:Key="Download.Bedrock.Select.Platform">平台</sys:String>
+    <sys:String x:Key="Download.Bedrock.Select.Channel">渠道</sys:String>
+    <sys:String x:Key="Download.Bedrock.Select.Refresh">重新整理</sys:String>
+    <sys:String x:Key="Download.Bedrock.Select.Loading">正在取得官方版本列表</sys:String>
+    <sys:String x:Key="Download.Bedrock.Select.LoadFailed">版本列表取得失敗</sys:String>
+    <sys:String x:Key="Download.Bedrock.Select.NoRelease">目前平台與渠道沒有可用版本</sys:String>
+    <sys:String x:Key="Download.Bedrock.Select.MetaFailed">檔案資訊取得失敗，仍可嘗試下載，完成時會校驗 ZIP。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Select.Md5Available">官方 MD5 可校驗</sys:String>
+    <sys:String x:Key="Download.Bedrock.Platform.Windows">Windows</sys:String>
+    <sys:String x:Key="Download.Bedrock.Platform.Linux">Linux</sys:String>
+    <sys:String x:Key="Download.Bedrock.Channel.Stable">正式版</sys:String>
+    <sys:String x:Key="Download.Bedrock.Channel.Preview">預覽版</sys:String>
+    <sys:String x:Key="Download.Bedrock.Action.Download">開始下載</sys:String>
+    <sys:String x:Key="Download.Bedrock.Action.Cancel">取消</sys:String>
+    <sys:String x:Key="Download.Bedrock.Action.Install">安裝 / 更新</sys:String>
+    <sys:String x:Key="Download.Bedrock.Progress.Title">下載與安裝進度</sys:String>
+    <sys:String x:Key="Download.Bedrock.Progress.Preparing">正在準備</sys:String>
+    <sys:String x:Key="Download.Bedrock.Progress.Connecting">正在連線官方下載來源</sys:String>
+    <sys:String x:Key="Download.Bedrock.Progress.Downloading">正在下載</sys:String>
+    <sys:String x:Key="Download.Bedrock.Progress.Verifying">正在校驗檔案</sys:String>
+    <sys:String x:Key="Download.Bedrock.Progress.Installing">正在安裝</sys:String>
+    <sys:String x:Key="Download.Bedrock.Progress.Completed">已完成</sys:String>
+    <sys:String x:Key="Download.Bedrock.Progress.Cancelled">已取消</sys:String>
+    <sys:String x:Key="Download.Bedrock.Progress.Failed">失敗</sys:String>
+    <sys:String x:Key="Download.Bedrock.Progress.Speed">每秒 {0}</sys:String>
+    <sys:String x:Key="Download.Bedrock.Install.CardTitle">安裝</sys:String>
+    <sys:String x:Key="Download.Bedrock.Install.Title">安裝目錄</sys:String>
+    <sys:String x:Key="Download.Bedrock.Install.RootLabel">目前安裝目錄</sys:String>
+    <sys:String x:Key="Download.Bedrock.Install.ProtectHint">更新時會保留 server.properties、白名單、權限檔案、ops.json 和 worlds 世界存檔。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Install.ChangeFolder">更改目錄</sys:String>
+    <sys:String x:Key="Download.Bedrock.Install.OpenFolder">開啟資料夾</sys:String>
+    <sys:String x:Key="Download.Bedrock.Install.StartServer">啟動伺服器</sys:String>
+    <sys:String x:Key="Download.Bedrock.Install.CopyCommand">複製 Linux 命令</sys:String>
+    <sys:String x:Key="Download.Bedrock.Install.NotInstalled">尚未安裝。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Install.Installed">已安裝版本 {0}（{1}）。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Install.InstalledUnknown">目錄中已有伺服器檔案，但沒有 PCL UL 安裝記錄。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Install.UpdateAvailable">可更新到 {0}。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Error.Title">出錯了</sys:String>
+    <sys:String x:Key="Download.Bedrock.Error.Retry">重新取得</sys:String>
+    <sys:String x:Key="Download.Bedrock.Status.Downloaded">下載完成，可以安裝。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Status.Cancelled">操作已取消，斷點檔案會保留。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Status.DownloadFailed">下載失敗</sys:String>
+    <sys:String x:Key="Download.Bedrock.Status.NeedDownload">請先下載安裝包。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Status.Installed">安裝完成。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Status.InstallFailed">安裝失敗</sys:String>
+    <sys:String x:Key="Download.Bedrock.Status.ServerStarted">伺服器已啟動，請在彈出的主控台視窗查看日誌。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Status.StartFailed">啟動失敗</sys:String>
+    <sys:String x:Key="Download.Bedrock.Status.CommandCopied">Linux 啟動命令已複製。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Status.CopyFailed">複製失敗</sys:String>
+    <sys:String x:Key="Download.Bedrock.Install.Incomplete">安裝檔案不完整，請重新安裝。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Client.Title">Windows 基岩版用戶端</sys:String>
+    <sys:String x:Key="Download.Bedrock.Client.Hint">用戶端由 Microsoft Store 分發，PCL UL 只提供檢測與啟動入口，不提供繞過商店的安裝包。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Client.Detecting">正在檢測 Microsoft Store 用戶端</sys:String>
+    <sys:String x:Key="Download.Bedrock.Client.Installed">已安裝用戶端版本 {0}。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Client.NotInstalled">未檢測到用戶端，點擊下方按鈕開啟 Microsoft Store 安裝。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Client.Unavailable">目前系統不是 Windows，無法啟動基岩版用戶端。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Client.OpenStore">開啟 Microsoft Store</sys:String>
+    <sys:String x:Key="Download.Bedrock.Client.Launch">啟動用戶端</sys:String>
+    <sys:String x:Key="Download.Bedrock.Client.Refresh">重新檢測</sys:String>
+    <sys:String x:Key="Download.Bedrock.Client.DetectFailed">用戶端檢測失敗：{0}</sys:String>
+    <sys:String x:Key="Download.Bedrock.Client.LaunchFailed">啟動用戶端失敗</sys:String>
 </ResourceDictionary>

@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using PCL.Core.App;
 using PCL.Core.App.Configuration;
 using PCL.Core.App.Localization;
@@ -416,7 +416,7 @@ namespace PCL
 
             // 确认路径
             relativeUrl = relativeUrl.Replace('/', Path.DirectorySeparatorChar);
-            var pclDir = Path.Combine(Basics.ExecutableDirectory, "PCL");
+            var pclDir = Path.Combine(Basics.ExecutableDirectory, "PCUL");
 
             if (Path.IsPathFullyQualified(relativeUrl)) // 绝对路径
             {
@@ -462,3 +462,4 @@ namespace PCL
         }
     }
 }
+

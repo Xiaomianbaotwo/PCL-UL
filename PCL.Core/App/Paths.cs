@@ -73,7 +73,7 @@ public static class Paths
         const string oldName = ".PCLUL";
 #endif
         // fill paths
-        _data = Path.Combine(DefaultDirectory, "PCL");
+        _data = Path.Combine(DefaultDirectory, "PCUL");
         _sharedData = GetSpecialPath(Special.ApplicationData, name);
         _sharedLocalData = GetSpecialPath(Special.LocalApplicationData, name);
         _temp = Path.Combine(Path.GetTempPath(), name);
@@ -85,6 +85,22 @@ public static class Paths
         EnvironmentInterop.ReadVariable("PCL_PATH_LOCAL", ref _sharedLocalData);
         EnvironmentInterop.ReadVariable("PCL_PATH_TEMP", ref _temp);
 #endif
+        // PCL UL：首次升级到 PCUL 数据目录时，把旧的 PCL 数据目录整体搬过来，
+        // 避免配置、背景图片、音乐、标题图片等看起来“丢失”。
+        var defaultData = Path.Combine(DefaultDirectory, "PCUL");
+        if (string.Equals(_data, defaultData, StringComparison.OrdinalIgnoreCase))
+        {
+            var legacyData = Path.Combine(DefaultDirectory, "PCL");
+            if (!Directory.Exists(_data) && Directory.Exists(legacyData))
+                try
+                {
+                    Directory.Move(legacyData, _data);
+                }
+                catch
+                {
+                    // 迁移失败（例如目录被占用）时保留旧目录，继续使用新的空目录启动
+                }
+        }
         // create directories
         Directory.CreateDirectory(_data);
         Directory.CreateDirectory(_sharedData);

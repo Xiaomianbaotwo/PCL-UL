@@ -54,7 +54,7 @@ public partial class PageDeveloperDebug
 
     private void ButtonOpenConfig_OnClick(object sender, MouseButtonEventArgs e)
     {
-        Basics.OpenPath(Path.Combine(Basics.ExecutableDirectory, "PCL"));
+        Basics.OpenPath(Path.Combine(Basics.ExecutableDirectory, "PCUL"));
     }
 
     private void ButtonOpenLog_OnClick(object sender, MouseButtonEventArgs e)

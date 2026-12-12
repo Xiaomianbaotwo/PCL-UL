@@ -18,7 +18,7 @@ partial class Lifecycle
         service.OnLog(item);
     }
 
-    public static string PendingLogDirectory { get; set; } = @"PCL\Log";
+    public static string PendingLogDirectory { get; set; } = @"PCUL\Log";
     public static string PendingLogFileName { get; set; } = "LastPending.log";
 
     /// <summary>
@@ -107,3 +107,4 @@ public interface ILifecycleLogService : ILifecycleService
     /// </summary>
     public void OnLog(LifecycleLogItem item);
 }
+

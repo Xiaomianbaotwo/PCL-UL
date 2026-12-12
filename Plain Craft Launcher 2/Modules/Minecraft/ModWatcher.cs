@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -724,7 +724,7 @@ public static class ModWatcher
                             [
                                 version.PathInstance + version.Name + ".json",
                                 LogWrapper.CurrentLogger.CurrentLogFiles.Last(),
-                                ModBase.exePath + @"PCL\LatestLaunch.bat"
+                                ModBase.DataPath + @"\LatestLaunch.bat"
                             ]);
                     }
                     catch (Exception ex)

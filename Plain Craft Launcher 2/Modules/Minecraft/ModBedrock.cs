@@ -86,15 +86,20 @@ public sealed class BedrockInstallManifest
 
 /// <summary>
 /// PCL UL：Minecraft 基岩版服务端（Bedrock Dedicated Server）下载与安装。
-/// 数据只来自 Mojang 官方下载索引，不抓取第三方站点，也不分发客户端安装包。
+/// 下载地址全部指向 Mojang 官方 CDN；历史版本清单取自 Bedrock-OSS 维护的版本索引（只索引官方链接），
+/// 不抓取第三方站点，也不分发客户端安装包。
 /// </summary>
 public static class BedrockDownloadService
 {
     public const string OfficialLinksApi = "https://net-secondary.web.minecraft-services.net/api/v1.0/download/links";
+    public const string VersionHistoryApi = "https://raw.githubusercontent.com/Bedrock-OSS/BDS-Versions/main/versions.json";
+    private const string DefaultCdnRoot = "https://www.minecraft.net/bedrockdedicatedserver";
     public const string OfficialDownloadPage = "https://www.minecraft.net/en-us/download/server/bedrock";
     public const string OfficialStorePage = "ms-windows-store://pdp/?productid=9NBLGGH2JHXJ";
     private const string UserAgent = "PCLUL-Bedrock/1.02.1 Mozilla/5.0 (Windows NT 10.0; Win64; x64)";
     private const int MaxAttempts = 6;
+    private const int MaxDownloadSegments = 4;
+    private const long SegmentThreshold = 4L * 1024 * 1024;
     private const int MaxRedirects = 5;
     private static readonly JsonSerializerOptions CacheJsonOptions = new() { WriteIndented = true };
     private static readonly JsonSerializerOptions ManifestJsonOptions = new() { WriteIndented = true, PropertyNameCaseInsensitive = true };
@@ -156,8 +161,159 @@ public static class BedrockDownloadService
         throw new IOException("无法获取 Minecraft 基岩版服务端版本列表，请检查网络后重试。", liveError);
     }
 
-    private static IReadOnlyList<BedrockRelease> ParseCatalog(string json)
+
+    /// <summary>
+    ///     获取完整历史版本清单。官方索引只返回“最新一条”，这里改用 Bedrock-OSS 维护的版本索引
+    ///     （只记录 Mojang 官方 CDN 的版本号，下载地址按官方固定路径拼出），失败时退回官方索引或本地缓存。
+    /// </summary>
+    public static async Task<BedrockCatalogResult> FetchVersionListAsync(
+        CancellationToken cancellationToken = default)
     {
+        Exception? liveError = null;
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, VersionHistoryApi);
+            request.Headers.UserAgent.ParseAdd(UserAgent);
+            using var response = await MetadataClient
+                .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            var releases = ParseVersionHistory(json);
+            if (releases.Count < 2)
+                throw new FormatException("版本索引内容不足，已回退到官方索引。");
+            SaveCache(releases);
+            return new BedrockCatalogResult(releases, false, null);
+        }
+        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            liveError = ex;
+            ModBase.Log(ex, "[Bedrock] 历史版本索引请求超时，尝试使用缓存", ModBase.LogLevel.Debug);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            liveError = ex;
+            ModBase.Log(ex, "[Bedrock] 历史版本索引获取失败，尝试使用缓存", ModBase.LogLevel.Debug);
+        }
+
+        var cached = TryLoadCache();
+        if (cached is { Count: > 2 })
+        {
+            return new BedrockCatalogResult(cached, true,
+                $"历史版本索引不可用，已使用 {cached.Count} 条本地缓存。原因：{liveError?.Message ?? "未知错误"}");
+        }
+
+        var fallback = await FetchCatalogAsync(cancellationToken).ConfigureAwait(false);
+        return fallback with
+        {
+            Warning = $"历史版本索引不可用，只能列出最新版本。原因：{liveError?.Message ?? "未知错误"}"
+        };
+    }
+
+    private static IReadOnlyList<BedrockRelease> ParseVersionHistory(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+        var cdnRoot = root.TryGetProperty("cdn_root", out var cdnElement)
+            ? cdnElement.GetString() ?? DefaultCdnRoot
+            : DefaultCdnRoot;
+        cdnRoot = cdnRoot.TrimEnd('/');
+
+        var platforms = new[]
+        {
+            (Key: "windows", Platform: BedrockPlatform.Windows, Folder: "bin-win",
+                StableType: "serverBedrockWindows", PreviewType: "serverBedrockPreviewWindows"),
+            (Key: "linux", Platform: BedrockPlatform.Linux, Folder: "bin-linux",
+                StableType: "serverBedrockLinux", PreviewType: "serverBedrockPreviewLinux")
+        };
+
+        var releases = new List<BedrockRelease>();
+        foreach (var item in platforms)
+        {
+            if (!root.TryGetProperty(item.Key, out var node) || node.ValueKind != JsonValueKind.Object)
+                continue;
+
+            var versions = new List<string>();
+            if (node.TryGetProperty("versions", out var list) && list.ValueKind == JsonValueKind.Array)
+            {
+                versions.AddRange(list.EnumerateArray()
+                    .Select(element => element.GetString())
+                    .Where(value => !string.IsNullOrWhiteSpace(value))
+                    .Select(value => value!));
+            }
+
+            var stable = node.TryGetProperty("stable", out var stableElement) ? stableElement.GetString() : null;
+            if (!string.IsNullOrWhiteSpace(stable) &&
+                !versions.Contains(stable!, StringComparer.OrdinalIgnoreCase))
+                versions.Add(stable!);
+
+            foreach (var version in versions)
+                AddHistoryRelease(releases, cdnRoot, item.Folder, item.Platform, BedrockChannel.Stable,
+                    item.StableType, version);
+
+            var preview = node.TryGetProperty("preview", out var previewElement)
+                ? previewElement.GetString()
+                : null;
+            if (!string.IsNullOrWhiteSpace(preview))
+                AddHistoryRelease(releases, cdnRoot, item.Folder, item.Platform, BedrockChannel.Preview,
+                    item.PreviewType, preview!);
+        }
+
+        if (releases.Count == 0)
+            throw new FormatException("版本索引格式不正确：没有解析到任何版本。");
+
+        return releases
+            .GroupBy(release => (release.Platform, release.Version), StringTupleComparer.Instance)
+            .Select(group => group.OrderBy(release => release.Channel == BedrockChannel.Stable ? 0 : 1).First())
+            .OrderByDescending(release => ParseVersionNumber(release.Version))
+            .ThenBy(release => release.Platform == BedrockPlatform.Windows ? 0 : 1)
+            .ToArray();
+    }
+
+    private static void AddHistoryRelease(ICollection<BedrockRelease> releases, string cdnRoot, string folder,
+        BedrockPlatform platform, BedrockChannel channel, string downloadType, string version)
+    {
+        version = version.Trim();
+        var fileName = $"bedrock-server-{version}.zip";
+        if (!VersionRegex.IsMatch(fileName))
+            return;
+
+        var url = $"{cdnRoot}/{folder}/{fileName}";
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps ||
+            !IsTrustedDownloadHost(uri.Host))
+            return;
+
+        releases.Add(new BedrockRelease(version, platform, channel, uri.AbsoluteUri, fileName, downloadType));
+    }
+
+    private static Version ParseVersionNumber(string version)
+    {
+        var parts = version.Split('.');
+        var numbers = new int[4];
+        for (var i = 0; i < parts.Length && i < 4; i++)
+            int.TryParse(parts[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out numbers[i]);
+        return new Version(numbers[0], numbers[1], numbers[2], numbers[3]);
+    }
+
+    private sealed class StringTupleComparer : IEqualityComparer<(BedrockPlatform Platform, string Version)>
+    {
+        public static readonly StringTupleComparer Instance = new();
+
+        public bool Equals((BedrockPlatform Platform, string Version) x, (BedrockPlatform Platform, string Version) y)
+        {
+            return x.Platform == y.Platform && string.Equals(x.Version, y.Version, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public int GetHashCode((BedrockPlatform Platform, string Version) obj)
+        {
+            return HashCode.Combine(obj.Platform, obj.Version.ToLowerInvariant());
+        }
+    }
+
+    private static IReadOnlyList<BedrockRelease> ParseCatalog(string json)    {
         using var document = JsonDocument.Parse(json);
         if (!document.RootElement.TryGetProperty("result", out var result) ||
             !result.TryGetProperty("links", out var links) ||
@@ -331,6 +487,27 @@ public static class BedrockDownloadService
         }
     }
 
+    /// <summary>
+    ///     下载地址候选：配置了镜像时先走镜像，失败重试时自动回退到 minecraft.net 官方地址。
+    /// </summary>
+    private static IReadOnlyList<string> GetDownloadUrls(BedrockRelease release)
+    {
+        var urls = new List<string>();
+        var mirror = (Config.Download.BedrockMirror ?? "").Trim();
+        if (mirror.Length > 0 &&
+            Uri.TryCreate(mirror, UriKind.Absolute, out var mirrorUri) &&
+            mirrorUri.Scheme == Uri.UriSchemeHttps &&
+            Uri.TryCreate(release.DownloadUrl, UriKind.Absolute, out var officialUri) &&
+            Uri.TryCreate(mirrorUri, officialUri.PathAndQuery.TrimStart('/'), out var mirroredUri))
+        {
+            urls.Add(mirroredUri.AbsoluteUri);
+        }
+
+        if (!urls.Contains(release.DownloadUrl, StringComparer.OrdinalIgnoreCase))
+            urls.Add(release.DownloadUrl);
+        return urls;
+    }
+
     public static string GetCachePath(BedrockRelease release)
     {
         var folder = Path.Combine(ModBase.pathTemp, "Cache", "Bedrock",
@@ -449,12 +626,14 @@ public static class BedrockDownloadService
         }
 
         progress?.Report(new BedrockDownloadProgress(BedrockDownloadStage.Preparing, 0, expectedSize > 0 ? expectedSize : null, 0));
+        var downloadUrls = GetDownloadUrls(release);
         for (var attempt = 0; attempt < MaxAttempts; attempt++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                await DownloadFromUrlAsync(release.DownloadUrl, partPath, expectedSize, progress, cancellationToken)
+                var currentUrl = downloadUrls[Math.Min(attempt, downloadUrls.Count - 1)];
+                await DownloadFromUrlAsync(currentUrl, partPath, expectedSize, progress, cancellationToken)
                     .ConfigureAwait(false);
                 progress?.Report(new BedrockDownloadProgress(BedrockDownloadStage.Verifying,
                     new FileInfo(partPath).Length, expectedSize > 0 ? expectedSize : null, 0));
@@ -508,7 +687,212 @@ public static class BedrockDownloadService
         }
     }
 
+    /// <summary>
+    ///     下载文件。文件足够大且长度已知时使用分段（多连接）下载，否则退回单连接；
+    ///     两种情况都保留断点续传：单连接靠 <c>.part</c> 的长度，分段靠每个分段的 <c>.segN</c> 文件。
+    /// </summary>
     private static async Task DownloadFromUrlAsync(string url, string partPath, long expectedSize,
+        IProgress<BedrockDownloadProgress>? progress, CancellationToken cancellationToken)
+    {
+        var existing = File.Exists(partPath) ? new FileInfo(partPath).Length : 0;
+        if (existing > 0 || expectedSize <= SegmentThreshold)
+        {
+            DeleteSegments(partPath);
+            await DownloadSingleStreamAsync(url, partPath, expectedSize, progress, cancellationToken)
+                .ConfigureAwait(false);
+            return;
+        }
+
+        try
+        {
+            await DownloadSegmentedAsync(url, partPath, expectedSize, progress, cancellationToken)
+                .ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw; // 主动取消：保留 .segN 分段文件，下次继续续传
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Bedrock] 分段下载不可用，退回单连接下载", ModBase.LogLevel.Debug);
+            DeleteSegments(partPath);
+            await DownloadSingleStreamAsync(url, partPath, expectedSize, progress, cancellationToken)
+                .ConfigureAwait(false);
+        }
+    }
+
+    private static string GetSegmentPath(string partPath, int index)
+    {
+        return partPath + ".seg" + index;
+    }
+
+    private static void DeleteSegments(string partPath)
+    {
+        for (var i = 0; i < MaxDownloadSegments; i++) TryDelete(GetSegmentPath(partPath, i));
+    }
+
+    private static long GetSegmentStart(long totalSize, int count, int index)
+    {
+        return totalSize * index / count;
+    }
+
+    private static long GetSegmentSize(long totalSize, int count, int index)
+    {
+        return GetSegmentStart(totalSize, count, index + 1) - GetSegmentStart(totalSize, count, index);
+    }
+
+    private static async Task DownloadSegmentedAsync(string url, string partPath, long totalSize,
+        IProgress<BedrockDownloadProgress>? progress, CancellationToken cancellationToken)
+    {
+        var count = MaxDownloadSegments;
+        var lengths = new long[count];
+        for (var i = 0; i < count; i++)
+        {
+            var segmentSize = GetSegmentSize(totalSize, count, i);
+            var segmentPath = GetSegmentPath(partPath, i);
+            var have = File.Exists(segmentPath) ? new FileInfo(segmentPath).Length : 0;
+            if (have > segmentSize)
+            {
+                TryDelete(segmentPath);
+                have = 0;
+            }
+
+            lengths[i] = have;
+        }
+
+        progress?.Report(new BedrockDownloadProgress(BedrockDownloadStage.Connecting, lengths.Sum(), totalSize, 0));
+
+        using var reporterCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var reporter = ReportSegmentedProgressAsync(lengths, totalSize, progress, reporterCts.Token);
+        try
+        {
+            var tasks = new Task[count];
+            for (var i = 0; i < count; i++)
+            {
+                var index = i;
+                tasks[index] = DownloadSegmentAsync(url, partPath, totalSize, count, index, lengths,
+                    cancellationToken);
+            }
+
+            await Task.WhenAll(tasks).ConfigureAwait(false);
+        }
+        finally
+        {
+            await reporterCts.CancelAsync().ConfigureAwait(false);
+            try
+            {
+                await reporter.ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                // 进度上报被取消属于正常结束路径
+            }
+        }
+
+        await using (var output = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None,
+                         64 * 1024, FileOptions.Asynchronous))
+        {
+            for (var i = 0; i < count; i++)
+            {
+                await using var segment = new FileStream(GetSegmentPath(partPath, i), FileMode.Open, FileAccess.Read,
+                    FileShare.Read, 64 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
+                await segment.CopyToAsync(output, 64 * 1024, cancellationToken).ConfigureAwait(false);
+            }
+        }
+
+        DeleteSegments(partPath);
+        var mergedLength = new FileInfo(partPath).Length;
+        if (mergedLength != totalSize)
+            throw new IOException($"分段合并后大小不符：{mergedLength}，应为 {totalSize}。");
+    }
+
+    private static async Task DownloadSegmentAsync(string url, string partPath, long totalSize, int count, int index,
+        long[] lengths, CancellationToken cancellationToken)
+    {
+        var segmentStart = GetSegmentStart(totalSize, count, index);
+        var segmentSize = GetSegmentSize(totalSize, count, index);
+        var segmentPath = GetSegmentPath(partPath, index);
+        if (lengths[index] >= segmentSize) return;
+
+        for (var attempt = 0; attempt < MaxAttempts; attempt++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                var from = segmentStart + lengths[index];
+                var to = segmentStart + segmentSize - 1;
+                using var request = new HttpRequestMessage(HttpMethod.Get, url);
+                request.Headers.UserAgent.ParseAdd(UserAgent);
+                request.Headers.AcceptEncoding.Add(new StringWithQualityHeaderValue("identity"));
+                request.Headers.Range = new RangeHeaderValue(from, to);
+                using var response = await DownloadClient
+                    .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                    .ConfigureAwait(false);
+                if (response.StatusCode != HttpStatusCode.PartialContent)
+                    throw new IOException($"下载源未按 Range 返回分段（{(int)response.StatusCode}）。");
+                if (response.Content.Headers.ContentRange?.From != from)
+                    throw new IOException(
+                        $"分段起始位置不符（{response.Content.Headers.ContentRange?.From}，应为 {from}）。");
+
+                await using var output = new FileStream(segmentPath, FileMode.Append, FileAccess.Write, FileShare.Read,
+                    64 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan);
+                await using var input = await response.Content.ReadAsStreamAsync(cancellationToken)
+                    .ConfigureAwait(false);
+                var buffer = new byte[64 * 1024];
+                while (true)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var read = await input.ReadAsync(buffer.AsMemory(0, buffer.Length), cancellationToken)
+                        .ConfigureAwait(false);
+                    if (read <= 0) break;
+                    await output.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                    Interlocked.Add(ref lengths[index], read);
+                }
+
+                await output.FlushAsync(cancellationToken).ConfigureAwait(false);
+                if (lengths[index] >= segmentSize) return;
+                throw new IOException($"分段未下载完整：{lengths[index]}/{segmentSize}。");
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception)
+            {
+                if (attempt == MaxAttempts - 1) throw;
+                await Task.Delay(400 + attempt * 300, cancellationToken).ConfigureAwait(false);
+            }
+        }
+    }
+
+    private static async Task ReportSegmentedProgressAsync(long[] lengths, long totalSize,
+        IProgress<BedrockDownloadProgress>? progress, CancellationToken cancellationToken)
+    {
+        if (progress is null) return;
+
+        var lastBytes = lengths.Sum();
+        var lastTick = Stopwatch.GetTimestamp();
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(250));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
+            {
+                var sum = lengths.Sum();
+                var now = Stopwatch.GetTimestamp();
+                var elapsed = (now - lastTick) / (double)Stopwatch.Frequency;
+                var speed = elapsed > 0 ? Math.Max(0d, (sum - lastBytes) / elapsed) : 0d;
+                progress.Report(new BedrockDownloadProgress(BedrockDownloadStage.Downloading, sum, totalSize, speed));
+                lastBytes = sum;
+                lastTick = now;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // 正常结束
+        }
+    }
+
+    private static async Task DownloadSingleStreamAsync(string url, string partPath, long expectedSize,
         IProgress<BedrockDownloadProgress>? progress, CancellationToken cancellationToken)
     {
         var existing = File.Exists(partPath) ? new FileInfo(partPath).Length : 0;
@@ -804,7 +1188,7 @@ public static class BedrockInstallService
 
         var baseFolder = ModFolder.mcFolderSelected;
         if (string.IsNullOrWhiteSpace(baseFolder))
-            baseFolder = Path.Combine(ModBase.exePath, "PCL");
+            baseFolder = Path.Combine(ModBase.DataPath);
         return Path.Combine(baseFolder, "bedrock");
     }
 
@@ -1121,3 +1505,4 @@ public static class BedrockClientService
         ModBase.OpenWebsite(StoreWebPage);
     }
 }
+

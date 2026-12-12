@@ -136,6 +136,7 @@ public sealed partial class LocalizationService
         CurrentLanguage = language;
         LocalizationFontService.ApplyLaunchFont(
             ConfigService.IsInitialized ? Config.Preference.Font : null,
+            ConfigService.IsInitialized ? Config.Preference.LatinFont : null,
             language);
         CurrentFormatCulture = formatCulture;
 

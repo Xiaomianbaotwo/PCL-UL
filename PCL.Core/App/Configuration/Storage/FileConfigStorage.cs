@@ -34,7 +34,7 @@ public class FileConfigStorage : ConfigStorage
         _writeActionCts = new CancellationTokenSource();
         Task.Run(async () =>
         {
-            const long syncInterval = 10000; // ms
+            const long syncInterval = 1000; // ms，改动后最多 1 秒即落盘，避免异常退出时丢配置
             var lastSyncTick = 0L;
             var cancelToken = _writeActionCts.Token;
             var writeActionMap = new Dictionary<string, Action>();

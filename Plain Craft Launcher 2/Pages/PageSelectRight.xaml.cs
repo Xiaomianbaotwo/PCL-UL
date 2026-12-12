@@ -131,6 +131,9 @@ public partial class PageSelectRight
             // 加载 UI
             PanMain.Children.Clear();
 
+            // PCL UL：已安装的 Windows 基岩版客户端也作为一条实例显示
+            _ = AddBedrockClientEntryAsync();
+
             var hasVisibleFolders = false;
             var searchText = PanVerSearchBox.Text.Trim().ToLower(); // 获取搜索框文本
             var hasAnyResults = false;
@@ -628,4 +631,55 @@ public partial class PageSelectRight
     }
 
     #endregion
+
+    /// <summary>
+    ///     PCL UL：把本机已安装的 Microsoft Store 版 Minecraft（基岩版客户端）作为一条实例插到列表顶部。
+    ///     只做检测与启动，不下载客户端安装包。
+    /// </summary>
+    private async Task AddBedrockClientEntryAsync()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+
+        try
+        {
+            var version = await BedrockClientService.GetInstalledVersionAsync();
+            if (string.IsNullOrWhiteSpace(version))
+                return;
+
+            var searchText = PanVerSearchBox.Text.Trim();
+            if (searchText.Length > 0 &&
+                !Lang.Text("Select.BedrockClient.Title").Contains(searchText, StringComparison.OrdinalIgnoreCase) &&
+                !version.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            var item = new MyListItem
+            {
+                Title = Lang.Text("Select.BedrockClient.Title"),
+                Info = Lang.Text("Select.BedrockClient.Info", version),
+                SvgIcon = "lucide/gamepad-2",
+                LogoScale = 0.95,
+                Margin = new Thickness(0, 0, 0, 6),
+                Type = MyListItem.CheckType.Clickable
+            };
+            item.Click += (_, _) =>
+            {
+                try
+                {
+                    BedrockClientService.LaunchClient();
+                }
+                catch (Exception ex)
+                {
+                    ModBase.Log(ex, "[Bedrock] 启动已安装的客户端失败", ModBase.LogLevel.Msgbox,
+                        userSummary: Lang.Text("Download.Bedrock.Client.LaunchFailed"));
+                }
+            };
+            PanMain.Children.Insert(0, item);
+            PanEmpty.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Bedrock] 检测已安装客户端失败", ModBase.LogLevel.Debug);
+        }
+    }
 }

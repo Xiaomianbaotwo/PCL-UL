@@ -20,8 +20,8 @@ public partial class PageDownloadBedrock
     private CancellationTokenSource? _downloadCts;
     private CancellationTokenSource? _metadataCts;
     private Func<Task>? _retryAction;
+    private readonly Dictionary<string, MyListItem> _versionItems = new();
     private bool _isBusy;
-    private bool _clientChecking;
     private bool _initialized;
     private bool _suppressSelectionChanged;
 
@@ -44,35 +44,24 @@ public partial class PageDownloadBedrock
             HideError();
             _ = action();
         };
-        BtnOfficial.Click += (_, _) => ModBase.OpenWebsite(BedrockDownloadService.OfficialDownloadPage);
-        BtnClientStore.Click += (_, _) => BedrockClientService.OpenStore();
-        BtnClientLaunch.Click += BtnClientLaunch_Click;
-        BtnClientRefresh.Click += (_, _) => _ = DetectClientAsync();
 
-        _suppressSelectionChanged = true;
-        ComboPlatform.Items.Add(Lang.Text("Download.Bedrock.Platform.Windows"));
+        _suppressSelectionChanged = true;        ComboPlatform.Items.Add(Lang.Text("Download.Bedrock.Platform.Windows"));
         ComboPlatform.Items.Add(Lang.Text("Download.Bedrock.Platform.Linux"));
-        ComboChannel.Items.Add(Lang.Text("Download.Bedrock.Channel.Stable"));
-        ComboChannel.Items.Add(Lang.Text("Download.Bedrock.Channel.Preview"));
         ComboPlatform.SelectedIndex = 0;
-        ComboChannel.SelectedIndex = 0;
         _suppressSelectionChanged = false;
 
         ComboPlatform.SelectionChanged += OnSelectionChanged;
-        ComboChannel.SelectionChanged += OnSelectionChanged;
         Loaded += (_, _) =>
         {
             if (_initialized)
             {
                 UpdateInstallInfo();
-                _ = DetectClientAsync();
                 return;
             }
 
             _initialized = true;
             PanBack.ScrollToHome();
             _ = RefreshCatalogAsync();
-            _ = DetectClientAsync();
         };
         Unloaded += (_, _) =>
         {
@@ -92,9 +81,10 @@ public partial class PageDownloadBedrock
         ? BedrockPlatform.Linux
         : BedrockPlatform.Windows;
 
-    private BedrockChannel SelectedChannel => ComboChannel.SelectedIndex == 1
-        ? BedrockChannel.Preview
-        : BedrockChannel.Stable;
+    private static string KeyOf(BedrockRelease release)
+    {
+        return release.Platform + "/" + release.Channel + "/" + release.Version;
+    }
 
     private string PlatformText(BedrockPlatform platform) => platform == BedrockPlatform.Windows
         ? Lang.Text("Download.Bedrock.Platform.Windows")
@@ -118,15 +108,11 @@ public partial class PageDownloadBedrock
 
         try
         {
-            _catalog = await BedrockDownloadService.FetchCatalogAsync();
-            var oldPlatform = SelectedPlatform;
-            var oldChannel = SelectedChannel;
-            _suppressSelectionChanged = true;
-            ComboPlatform.SelectedIndex = oldPlatform == BedrockPlatform.Linux ? 1 : 0;
-            ComboChannel.SelectedIndex = oldChannel == BedrockChannel.Preview ? 1 : 0;
-            _suppressSelectionChanged = false;
-
-            UpdateSelectedRelease();
+            var previousVersion = _selected is { } previous && previous.Platform == SelectedPlatform
+                ? previous.Version
+                : null;
+            _catalog = await BedrockDownloadService.FetchVersionListAsync();
+            BuildVersionList(previousVersion);
             if (_catalog.Warning is { Length: > 0 })
             {
                 HintCache.Visibility = Visibility.Visible;
@@ -160,18 +146,78 @@ public partial class PageDownloadBedrock
         }
     }
 
-    private void UpdateSelectedRelease()
+    private void BuildVersionList(string? previousVersion)
     {
+        PanVersionList.Children.Clear();
+        _versionItems.Clear();
         if (_catalog is null)
             return;
 
+        var platform = SelectedPlatform;
+        var releases = _catalog.Releases.Where(item => item.Platform == platform).ToArray();
+        AddVersionGroup(Lang.Text("Download.Bedrock.Channel.Preview"),
+            releases.Where(item => item.Channel == BedrockChannel.Preview));
+        AddVersionGroup(Lang.Text("Download.Bedrock.Channel.Stable"),
+            releases.Where(item => item.Channel == BedrockChannel.Stable));
+
+        var target = releases.FirstOrDefault(item => item.Version == previousVersion)
+                     ?? releases.FirstOrDefault();
+        SelectRelease(target, true);
+    }
+
+    private void AddVersionGroup(string title, IEnumerable<BedrockRelease> releases)
+    {
+        var items = releases.ToArray();
+        if (items.Length == 0)
+            return;
+
+        PanVersionList.Children.Add(new TextBlock
+        {
+            Text = $"{title}（{items.Length}）",
+            Margin = new Thickness(9, 10, 9, 5),
+            Opacity = 0.62
+        });
+        foreach (var release in items)
+        {
+            var item = new MyListItem
+            {
+                Title = release.Version,
+                Info = ChannelText(release.Channel),
+                SvgIcon = release.Channel == BedrockChannel.Preview ? "lucide/flask-conical" : "lucide/server",
+                Type = MyListItem.CheckType.RadioBox,
+                Margin = new Thickness(0, 0, 0, 1),
+                tag = release
+            };
+            item.Click += (sender, _) =>
+            {
+                if (((MyListItem)sender).tag is BedrockRelease clicked)
+                    SelectRelease(clicked, true);
+            };
+            PanVersionList.Children.Add(item);
+            _versionItems[KeyOf(release)] = item;
+        }
+    }
+
+    private void SelectRelease(BedrockRelease? release, bool syncList)
+    {
+        UpdateSelectedRelease(release);
+        if (!syncList || release is null)
+            return;
+        if (_versionItems.TryGetValue(KeyOf(release), out var item) && !item.Checked)
+        {
+            _suppressSelectionChanged = true;
+            item.Checked = true;
+            _suppressSelectionChanged = false;
+        }
+    }
+
+    private void UpdateSelectedRelease(BedrockRelease? release)
+    {
         _metadataCts?.Cancel();
         _metadataCts?.Dispose();
         _metadataCts = null;
         HintSelection.Visibility = Visibility.Collapsed;
 
-        var release = _catalog.Releases.FirstOrDefault(item =>
-            item.Platform == SelectedPlatform && item.Channel == SelectedChannel);
         _selected = release;
         _metadata = null;
         _verified = null;
@@ -262,7 +308,7 @@ public partial class PageDownloadBedrock
     {
         if (_suppressSelectionChanged || !_initialized)
             return;
-        UpdateSelectedRelease();
+        BuildVersionList(null);
     }
 
     private async Task StartDownloadAsync()
@@ -393,7 +439,7 @@ public partial class PageDownloadBedrock
         _isBusy = busy;
         BtnRefresh.IsEnabled = !busy;
         ComboPlatform.IsEnabled = !busy;
-        ComboChannel.IsEnabled = !busy;
+        PanVersionList.IsEnabled = !busy;
         BtnChangeFolder.IsEnabled = !busy;
         BtnCancel.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         BtnCancel.IsEnabled = busy;
@@ -524,61 +570,6 @@ public partial class PageDownloadBedrock
             : "";
     }
 
-    private async Task DetectClientAsync()
-    {
-        if (_clientChecking)
-            return;
-        if (!OperatingSystem.IsWindows())
-        {
-            LabClient.Text = Lang.Text("Download.Bedrock.Client.Unavailable");
-            BtnClientLaunch.IsEnabled = false;
-            return;
-        }
-
-        _clientChecking = true;
-        LabClient.Text = Lang.Text("Download.Bedrock.Client.Detecting");
-        BtnClientLaunch.IsEnabled = false;
-        BtnClientRefresh.IsEnabled = false;
-        try
-        {
-            var version = await BedrockClientService.GetInstalledVersionAsync();
-            if (version is { Length: > 0 })
-            {
-                LabClient.Text = Lang.Text("Download.Bedrock.Client.Installed", version);
-                BtnClientLaunch.IsEnabled = true;
-            }
-            else
-            {
-                LabClient.Text = Lang.Text("Download.Bedrock.Client.NotInstalled");
-                BtnClientLaunch.IsEnabled = false;
-            }
-        }
-        catch (Exception ex)
-        {
-            ModBase.Log(ex, "[Bedrock] 检测 Microsoft Store 客户端失败", ModBase.LogLevel.Debug);
-            LabClient.Text = Lang.Text("Download.Bedrock.Client.DetectFailed", ex.Message);
-            BtnClientLaunch.IsEnabled = false;
-        }
-        finally
-        {
-            _clientChecking = false;
-            BtnClientRefresh.IsEnabled = true;
-        }
-    }
-
-    private void BtnClientLaunch_Click(object sender, MouseButtonEventArgs e)
-    {
-        try
-        {
-            BedrockClientService.LaunchClient();
-        }
-        catch (Exception ex)
-        {
-            ModBase.Log(ex, "[Bedrock] 启动 Microsoft Store 客户端失败", ModBase.LogLevel.Feedback,
-                userSummary: Lang.Text("Download.Error.OperationFailed"));
-            ShowError(Lang.Text("Download.Bedrock.Client.LaunchFailed"), ex.Message);
-        }
-    }
 
     private void BtnChangeFolder_Click(object sender, MouseButtonEventArgs e)
     {

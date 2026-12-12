@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -60,7 +60,9 @@ public class ModSetup
 
         // UI - Font
         Config.Preference.FontConfig.Observe(new ConfigObserver(ConfigEvent.Changed,
-            e => UiFont((string)(e.Value ?? ""))));
+            e => UiFont((string)(e.Value ?? ""), Config.Preference.LatinFont)));
+        Config.Preference.LatinFontConfig.Observe(new ConfigObserver(ConfigEvent.Changed,
+            e => UiFont(Config.Preference.Font, (string)(e.Value ?? ""))));
 
         // UI - Homepage
         Config.Preference.Homepage.TypeConfig.Observe(new ConfigObserver(ConfigEvent.Changed,
@@ -133,7 +135,7 @@ public class ModSetup
         UiBackgroundSuit(Config.Preference.Background.WallpaperSuitMode);
 
         // UI - Font
-        UiFont(Config.Preference.Font);
+        UiFont(Config.Preference.Font, Config.Preference.LatinFont);
 
         // UI - Homepage
         UiCustomType(Config.Preference.Homepage.Type);
@@ -376,11 +378,12 @@ public class ModSetup
     }
 
     // 字体
-    public static void UiFont(string value)
+    public static void UiFont(string value, string latinValue = null)
     {
         try
         {
-            ModBase.SetLaunchFont(value);
+            ModBase.Log($"[Setup] 应用字体：中文「{(string.IsNullOrEmpty(value) ? "默认" : value)}」，西文「{(string.IsNullOrEmpty(latinValue) ? "默认" : latinValue)}」");
+            ModBase.SetLaunchFont(value, latinValue);
         }
         catch (Exception ex)
         {
@@ -551,7 +554,7 @@ public class ModSetup
 
                 try
                 {
-                    ModMain.frmMain.ImageTitleLogo.Source = ModBase.exePath + @"PCL\Logo.png";
+                    ModMain.frmMain.ImageTitleLogo.Source = ModBase.DataPath + @"\Logo.png";
                 }
                 catch (Exception ex)
                 {
