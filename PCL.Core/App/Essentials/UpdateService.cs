@@ -25,8 +25,18 @@ public sealed class UpdateService : GeneralService
                 case ["update_finished", _]:
                 {
                     var toDelete = args[1];
-                    File.Delete(toDelete);
-                    Context.Debug("更新来源文件已删除");
+                    // 【修复】清理更新临时文件的代码位于 try 之外，文件已被安全软件隔离或用户手动删掉时，
+                    // File.Delete 会抛异常并直接中断启动流程，表现为更新成功后启动器打不开。
+                    try
+                    {
+                        File.Delete(toDelete);
+                        Context.Debug("更新来源文件已删除");
+                    }
+                    catch (Exception ex)
+                    {
+                        Context.Warn($"更新来源文件删除失败（{toDelete}），已忽略", ex);
+                    }
+
                     break;
                 }
                 case ["update_failed", _]:
