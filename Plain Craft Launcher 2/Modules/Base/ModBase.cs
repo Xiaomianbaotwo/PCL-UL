@@ -105,6 +105,12 @@ public static class ModBase
     public static string pathTemp = Paths.Temp + @"\";
 
     /// <summary>
+    ///     启动器数据目录（配置、背景图片、音乐、标题图片、日志等），不带结尾斜杠。
+    ///     PCL UL：数据目录为 PCUL，不再与 PCL、PCL CE 共用 PCL 目录。
+    /// </summary>
+    public static string DataPath => Paths.Data;
+
+    /// <summary>
     ///     AppData 中的 PCL 文件夹路径，以 \ 结尾。
     /// </summary>
     public static string pathAppdata = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PCL") + @"\";
@@ -2384,7 +2390,7 @@ public static class ModBase
 
     private static string GetPureASCIIDir()
     {
-        if (exePath.IsASCII()) return exePath + @"PCL\";
+        if (exePath.IsASCII()) return exePath + @"PCUL\";
 
         if (pathAppdata.IsASCII()) return pathAppdata;
 
@@ -3034,11 +3040,11 @@ public static class ModBase
 
     #region UI
 
-    public static void SetLaunchFont(string fontName = null)
+    public static void SetLaunchFont(string fontName = null, string latinFontName = null)
     {
         try
         {
-            LocalizationFontService.ApplyLaunchFont(fontName, LocalizationService.CurrentLanguage);
+            LocalizationFontService.ApplyLaunchFont(fontName, latinFontName, LocalizationService.CurrentLanguage);
         }
         catch (Exception ex)
         {
@@ -3566,7 +3572,7 @@ public static class ModBase
                                  Lang.Text("Setup.Feedback.Reminder.Title"),
                                  Lang.Text("Common.Action.OpenFolder"),
                                  Lang.Text("Setup.Feedback.Reminder.NotNeeded")) ==
-                             1)) OpenExplorer(exePath + @"PCL\Log\");
+                             1)) OpenExplorer(DataPath + @"\Log\");
         OpenWebsite("https://github.com/Xiaomianbaotwo/PCL-UL/issues/");
     }
 
