@@ -1,6 +1,5 @@
 name: 综合 Bug 反馈
 description: 报告与启动器功能相关的崩溃、报错、界面异常或性能问题
-labels: ["status:waiting"]
 title: "[Bug] "
 body:
   - type: checkboxes
