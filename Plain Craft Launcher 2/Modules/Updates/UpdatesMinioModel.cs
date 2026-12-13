@@ -86,7 +86,11 @@ public class UpdatesMinioModel : IUpdateSource // 社区自己的更新系统格
                 throw new Exception("No assets can download!");
             var selfSha256 = ModBase.GetFileSHA256(Basics.ExecutablePath);
             var remoteUpdSha256 = deJsonData.Sha256;
-            expectedSha256 = remoteUpdSha256 ?? "";
+            // 【修复】更新源没有给出目标文件 SHA-256 时，旧实现会继续下载并在最后跳过校验；
+            // 现在直接拒绝，避免未校验的更新包或补丁覆盖启动器。
+            if (string.IsNullOrWhiteSpace(remoteUpdSha256))
+                throw new Exception("Minio 更新源未提供更新文件的 SHA-256，已拒绝下载未校验的更新");
+            expectedSha256 = remoteUpdSha256;
             var patchFileName = $"{selfSha256}_{remoteUpdSha256}.patch";
             if (deJsonData.Patches.Contains(patchFileName))
             {
@@ -143,7 +147,11 @@ public class UpdatesMinioModel : IUpdateSource // 社区自己的更新系统格
         // 下载被篡改或中途损坏时会用坏文件覆盖启动器。这里在应用完成后核对最终文件哈希，不一致就丢弃。
         loaders.Add(new ModLoader.LoaderTask<string, int>("校验更新文件", _ =>
         {
-            if (string.IsNullOrEmpty(expectedSha256)) return;
+            if (string.IsNullOrEmpty(expectedSha256))
+            {
+                // 【修复】兜底拦截无哈希的更新文件，避免调用方绕过下载前的检查。
+                throw new Exception("Minio 更新源未提供更新文件的 SHA-256，已拒绝安装未校验的更新");
+            }
             var actualSha256 = ModBase.GetFileSHA256(output);
             if (string.Equals(actualSha256, expectedSha256, StringComparison.OrdinalIgnoreCase)) return;
             try

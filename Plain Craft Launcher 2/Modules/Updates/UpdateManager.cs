@@ -117,8 +117,9 @@ public static class UpdateManager
                 {
                     if (string.IsNullOrWhiteSpace(version.Sha256))
                     {
-                        ModBase.Log("[Update] 当前更新源没有提供 SHA256，已跳过哈希校验");
-                        return;
+                        // 【修复】没有 SHA-256 就无法确认更新包完整性，旧实现直接 return 会继续安装未校验文件；
+                        // 现在拒绝继续，避免被篡改或下载损坏的更新覆盖启动器。
+                        throw new Exception("更新源未提供 SHA-256，已拒绝安装未校验的更新文件");
                     }
 
                     var curHash = ModBase.GetFileSHA256(dlTargetPath);

@@ -71,6 +71,10 @@ public class UpdatesGitHubReleaseModel : IUpdateSource
         var assetName = asset["name"]?.ToString() ?? "";
         var assetSize = asset["size"]?.GetValue<long>() ?? -1;
         var sha256 = GetSha256(asset, release, assetName);
+        // 【修复】没有 SHA-256 时旧实现会把 null 传给下载器并跳过校验；
+        // 现在直接拒绝，避免未校验的更新文件进入安装流程。
+        if (string.IsNullOrWhiteSpace(sha256))
+            throw new Exception("GitHub Release 未提供更新文件的 SHA-256，已拒绝下载未校验的更新");
         var url = asset["browser_download_url"]?.ToString();
         if (string.IsNullOrWhiteSpace(url))
             throw new Exception("GitHub Release 资产没有下载地址");
@@ -101,6 +105,10 @@ public class UpdatesGitHubReleaseModel : IUpdateSource
         var assetName = asset["name"]?.ToString() ?? "";
         var assetSize = asset["size"]?.GetValue<long>() ?? -1;
         var sha256 = GetSha256(asset, release, assetName);
+        // 【修复】GitHub 资产没有 digest 且 Release 正文也没有哈希时，旧实现仍会下载并跳过校验；
+        // 现在直接拒绝，避免未校验的更新文件进入安装流程。
+        if (string.IsNullOrWhiteSpace(sha256))
+            throw new Exception("GitHub Release 未提供更新文件的 SHA-256，已拒绝下载未校验的更新");
         var url = asset["browser_download_url"]?.ToString();
         if (string.IsNullOrWhiteSpace(url))
             throw new Exception("GitHub Release 资产没有下载地址");
@@ -114,8 +122,8 @@ public class UpdatesGitHubReleaseModel : IUpdateSource
             {
                 if (string.IsNullOrWhiteSpace(sha256))
                 {
-                    ModBase.Log("[Update] 当前更新源没有提供 SHA256，已跳过哈希校验");
-                    return;
+                    // 【修复】下载后再次拦截无哈希的更新文件，避免调用方绕过上面的检查。
+                    throw new Exception("GitHub Release 未提供更新文件的 SHA-256，已拒绝安装未校验的更新");
                 }
 
                 var curHash = ModBase.GetFileSHA256(output);
