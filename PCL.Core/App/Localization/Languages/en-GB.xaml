@@ -3654,6 +3654,16 @@
     <sys:String x:Key="Download.Bedrock.Select.NoRelease">No build is available for this platform and channel</sys:String>
     <sys:String x:Key="Download.Bedrock.Select.MetaFailed">Could not read file metadata. Download can still be attempted and the ZIP will be checked.</sys:String>
     <sys:String x:Key="Download.Bedrock.Select.Md5Available">Official MD5 available</sys:String>
+    <sys:String x:Key="Download.Bedrock.Search.Hint">Search versions, e.g. 1.21.50</sys:String>
+    <sys:String x:Key="Download.Bedrock.Search.Empty">No matching versions. Try another keyword.</sys:String>
+    <sys:String x:Key="Download.Bedrock.Filter.StableOnly">Stable versions only</sys:String>
+    <sys:String x:Key="Download.Bedrock.Select.Total">{0} versions</sys:String>
+    <sys:String x:Key="Download.Bedrock.Select.Matched">{0} of {1} versions</sys:String>
+    <sys:String x:Key="Download.Bedrock.Cache.Label">Download cache: {0}</sys:String>
+    <sys:String x:Key="Download.Bedrock.Cache.Clear">Clear cache</sys:String>
+    <sys:String x:Key="Download.Bedrock.Cache.Cleared">Cleared {0} of cache</sys:String>
+    <sys:String x:Key="Download.Bedrock.Cache.Empty">Nothing to clear</sys:String>
+    <sys:String x:Key="Download.Bedrock.Cache.Failed">Failed to clear the cache. Close any program using that folder and try again.</sys:String>
     <sys:String x:Key="Download.Bedrock.Platform.Windows">Windows</sys:String>
     <sys:String x:Key="Download.Bedrock.Platform.Linux">Linux</sys:String>
     <sys:String x:Key="Download.Bedrock.Channel.Stable">Stable</sys:String>

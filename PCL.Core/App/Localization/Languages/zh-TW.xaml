@@ -3655,6 +3655,16 @@
     <sys:String x:Key="Download.Bedrock.Select.NoRelease">目前平台與渠道沒有可用版本</sys:String>
     <sys:String x:Key="Download.Bedrock.Select.MetaFailed">檔案資訊取得失敗，仍可嘗試下載，完成時會校驗 ZIP。</sys:String>
     <sys:String x:Key="Download.Bedrock.Select.Md5Available">官方 MD5 可校驗</sys:String>
+    <sys:String x:Key="Download.Bedrock.Search.Hint">搜尋版本號，例如 1.21.50</sys:String>
+    <sys:String x:Key="Download.Bedrock.Search.Empty">沒有符合的版本，換個關鍵字試試。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Filter.StableOnly">僅顯示正式版</sys:String>
+    <sys:String x:Key="Download.Bedrock.Select.Total">共 {0} 個版本</sys:String>
+    <sys:String x:Key="Download.Bedrock.Select.Matched">符合 {0} / 共 {1} 個版本</sys:String>
+    <sys:String x:Key="Download.Bedrock.Cache.Label">下載快取占用：{0}</sys:String>
+    <sys:String x:Key="Download.Bedrock.Cache.Clear">清理快取</sys:String>
+    <sys:String x:Key="Download.Bedrock.Cache.Cleared">已清理快取 {0}</sys:String>
+    <sys:String x:Key="Download.Bedrock.Cache.Empty">目前沒有可清理的快取</sys:String>
+    <sys:String x:Key="Download.Bedrock.Cache.Failed">清理快取失敗，請關閉占用該目錄的程式後重試。</sys:String>
     <sys:String x:Key="Download.Bedrock.Platform.Windows">Windows</sys:String>
     <sys:String x:Key="Download.Bedrock.Platform.Linux">Linux</sys:String>
     <sys:String x:Key="Download.Bedrock.Channel.Stable">正式版</sys:String>

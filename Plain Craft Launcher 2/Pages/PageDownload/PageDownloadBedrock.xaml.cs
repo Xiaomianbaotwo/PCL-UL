@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using PCL.Core.App;
 using PCL.Core.App.Localization;
@@ -24,6 +25,9 @@ public partial class PageDownloadBedrock
     private bool _isBusy;
     private bool _initialized;
     private bool _suppressSelectionChanged;
+    private string _searchText = "";
+    private bool _stableOnly;
+    private readonly DispatcherTimer _searchDebounce = new() { Interval = TimeSpan.FromMilliseconds(280) };
 
     public PageDownloadBedrock()
     {
@@ -37,6 +41,22 @@ public partial class PageDownloadBedrock
         BtnOpenFolder.Click += BtnOpenFolder_Click;
         BtnStart.Click += BtnStart_Click;
         BtnCopyCommand.Click += BtnCopyCommand_Click;
+        BtnClearCache.Click += (_, _) => ClearCache();
+        TxtSearch.TextChanged += (_, _) =>
+        {
+            _searchDebounce.Stop();
+            _searchDebounce.Start();
+        };
+        _searchDebounce.Tick += (_, _) =>
+        {
+            _searchDebounce.Stop();
+            ApplyVersionFilter();
+        };
+        ChkStableOnly.Change += (_, _) =>
+        {
+            _stableOnly = ChkStableOnly.Checked == true;
+            BuildVersionList(_selected?.Platform == SelectedPlatform ? _selected.Version : null);
+        };
         BtnRetry.Click += (_, _) =>
         {
             var action = _retryAction ?? RefreshCatalogAsync;
@@ -61,6 +81,7 @@ public partial class PageDownloadBedrock
 
             _initialized = true;
             PanBack.ScrollToHome();
+            RefreshCacheInfo();
             _ = RefreshCatalogAsync();
         };
         Unloaded += (_, _) =>
@@ -146,22 +167,55 @@ public partial class PageDownloadBedrock
         }
     }
 
+    private void ApplyVersionFilter()
+    {
+        _searchText = TxtSearch.Text ?? "";
+        var keep = _selected is { } current && current.Platform == SelectedPlatform ? current.Version : null;
+        BuildVersionList(keep);
+    }
+
     private void BuildVersionList(string? previousVersion)
     {
         PanVersionList.Children.Clear();
         _versionItems.Clear();
         if (_catalog is null)
+        {
+            LabVersionCount.Text = "";
             return;
+        }
 
         var platform = SelectedPlatform;
         var releases = _catalog.Releases.Where(item => item.Platform == platform).ToArray();
-        AddVersionGroup(Lang.Text("Download.Bedrock.Channel.Preview"),
-            releases.Where(item => item.Channel == BedrockChannel.Preview));
-        AddVersionGroup(Lang.Text("Download.Bedrock.Channel.Stable"),
-            releases.Where(item => item.Channel == BedrockChannel.Stable));
+        var query = _searchText.Trim();
+        var visible = releases
+            .Where(item => !_stableOnly || item.Channel == BedrockChannel.Stable)
+            .Where(item => query.Length == 0 || item.Version.Contains(query, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
 
-        var target = releases.FirstOrDefault(item => item.Version == previousVersion)
-                     ?? releases.FirstOrDefault();
+        LabVersionCount.Text = query.Length > 0 || _stableOnly
+            ? Lang.Text("Download.Bedrock.Select.Matched", visible.Length, releases.Length)
+            : Lang.Text("Download.Bedrock.Select.Total", releases.Length);
+
+        AddVersionGroup(Lang.Text("Download.Bedrock.Channel.Preview"),
+            visible.Where(item => item.Channel == BedrockChannel.Preview));
+        AddVersionGroup(Lang.Text("Download.Bedrock.Channel.Stable"),
+            visible.Where(item => item.Channel == BedrockChannel.Stable));
+
+        if (visible.Length == 0)
+        {
+            PanVersionList.Children.Add(new TextBlock
+            {
+                Text = Lang.Text("Download.Bedrock.Search.Empty"),
+                Margin = new Thickness(9, 14, 9, 9),
+                Opacity = 0.62,
+                TextWrapping = TextWrapping.Wrap
+            });
+            UpdateSelectedRelease(null);
+            return;
+        }
+
+        var target = visible.FirstOrDefault(item => item.Version == previousVersion)
+                     ?? visible.FirstOrDefault();
         SelectRelease(target, true);
     }
 
@@ -353,6 +407,7 @@ public partial class PageDownloadBedrock
                 _downloadCts = null;
             cts.Dispose();
             SetBusyUi(false);
+            RefreshCacheInfo();
         }
     }
 
@@ -425,6 +480,7 @@ public partial class PageDownloadBedrock
                 _downloadCts = null;
             cts.Dispose();
             SetBusyUi(false);
+            RefreshCacheInfo();
         }
     }
 
@@ -441,6 +497,9 @@ public partial class PageDownloadBedrock
         ComboPlatform.IsEnabled = !busy;
         PanVersionList.IsEnabled = !busy;
         BtnChangeFolder.IsEnabled = !busy;
+        TxtSearch.IsEnabled = !busy;
+        ChkStableOnly.IsEnabled = !busy;
+        BtnClearCache.IsEnabled = !busy;
         BtnCancel.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         BtnCancel.IsEnabled = busy;
         UpdateActionState();
@@ -668,6 +727,80 @@ public partial class PageDownloadBedrock
     {
         CardError.Visibility = Visibility.Collapsed;
         LabError.Text = "";
+    }
+
+    private static string CacheFolder => Path.Combine(ModBase.pathTemp, "Cache", "Bedrock");
+
+    private static long GetCacheSize()
+    {
+        try
+        {
+            if (!Directory.Exists(CacheFolder))
+                return 0;
+            var total = 0L;
+            foreach (var file in Directory.EnumerateFiles(CacheFolder, "*", SearchOption.AllDirectories))
+            {
+                try
+                {
+                    total += new FileInfo(file).Length;
+                }
+                catch (IOException)
+                {
+                }
+                catch (UnauthorizedAccessException)
+                {
+                }
+            }
+            return total;
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Bedrock] 统计缓存占用失败", ModBase.LogLevel.Debug);
+            return 0;
+        }
+    }
+
+    private void RefreshCacheInfo()
+    {
+        try
+        {
+            LabCache.Text = Lang.Text("Download.Bedrock.Cache.Label", FormatSize(GetCacheSize()));
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Bedrock] 刷新缓存信息失败", ModBase.LogLevel.Debug);
+        }
+    }
+
+    private void ClearCache()
+    {
+        if (_isBusy)
+            return;
+        HintCacheCleared.Visibility = Visibility.Collapsed;
+        var size = GetCacheSize();
+        if (size <= 0)
+        {
+            RefreshCacheInfo();
+            HintCacheCleared.Text = Lang.Text("Download.Bedrock.Cache.Empty");
+            HintCacheCleared.Visibility = Visibility.Visible;
+            return;
+        }
+        try
+        {
+            if (Directory.Exists(CacheFolder))
+                Directory.Delete(CacheFolder, true);
+            _verified = null;
+            HintCacheCleared.Text = Lang.Text("Download.Bedrock.Cache.Cleared", FormatSize(size));
+            HintCacheCleared.Visibility = Visibility.Visible;
+        }
+        catch (Exception ex)
+        {
+            ModBase.Log(ex, "[Bedrock] 清理缓存失败", ModBase.LogLevel.Debug);
+            HintCacheCleared.Text = Lang.Text("Download.Bedrock.Cache.Failed");
+            HintCacheCleared.Visibility = Visibility.Visible;
+        }
+        RefreshCacheInfo();
+        UpdateActionState();
     }
 
     private static string FormatSize(long bytes)

@@ -3767,6 +3767,16 @@
     <sys:String x:Key="Download.Bedrock.Select.NoRelease">当前平台与渠道没有可用版本</sys:String>
     <sys:String x:Key="Download.Bedrock.Select.MetaFailed">文件信息获取失败，仍可尝试下载，完成时会校验 ZIP。</sys:String>
     <sys:String x:Key="Download.Bedrock.Select.Md5Available">官方 MD5 可校验</sys:String>
+    <sys:String x:Key="Download.Bedrock.Search.Hint">搜索版本号，例如 1.21.50</sys:String>
+    <sys:String x:Key="Download.Bedrock.Search.Empty">没有匹配的版本，换个关键词试试。</sys:String>
+    <sys:String x:Key="Download.Bedrock.Filter.StableOnly">仅显示正式版</sys:String>
+    <sys:String x:Key="Download.Bedrock.Select.Total">共 {0} 个版本</sys:String>
+    <sys:String x:Key="Download.Bedrock.Select.Matched">匹配 {0} / 共 {1} 个版本</sys:String>
+    <sys:String x:Key="Download.Bedrock.Cache.Label">下载缓存占用：{0}</sys:String>
+    <sys:String x:Key="Download.Bedrock.Cache.Clear">清理缓存</sys:String>
+    <sys:String x:Key="Download.Bedrock.Cache.Cleared">已清理缓存 {0}</sys:String>
+    <sys:String x:Key="Download.Bedrock.Cache.Empty">当前没有可清理的缓存</sys:String>
+    <sys:String x:Key="Download.Bedrock.Cache.Failed">清理缓存失败，请关闭占用该目录的程序后重试。</sys:String>
     <sys:String x:Key="Download.Bedrock.Platform.Windows">Windows</sys:String>
     <sys:String x:Key="Download.Bedrock.Platform.Linux">Linux</sys:String>
     <sys:String x:Key="Download.Bedrock.Channel.Stable">正式版</sys:String>
