@@ -3,8 +3,8 @@
   "version": {
     "base": "1.02.2",
     "upstream": "2.12.1",
-    "suffix": "beta.6",
-    "code": 529
+    "suffix": "",
+    "code": 530
   },
   "licenses": [
     {
@@ -129,4 +129,3 @@
     }
   ]
 }
-
