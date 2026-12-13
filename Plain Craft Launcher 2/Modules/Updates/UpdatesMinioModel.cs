@@ -72,8 +72,6 @@ public class UpdatesMinioModel : IUpdateSource // 社区自己的更新系统格
             RefreshCache();
         var loaders = new List<ModLoader.LoaderBase>();
         var patchUpdate = true;
-        // 【修复】记录远端声明的目标 exe 哈希，供下载并应用后校验
-        var expectedSha256 = "";
         var tempPath = $@"{ModBase.pathTemp}Cache\Update\Download\";
         loaders.Add(new ModLoader.LoaderTask<int, List<DownloadFile>>(Lang.Text("Update.Task.GetVersionInfo"), load =>
         {
@@ -86,7 +84,6 @@ public class UpdatesMinioModel : IUpdateSource // 社区自己的更新系统格
                 throw new Exception("No assets can download!");
             var selfSha256 = ModBase.GetFileSHA256(Basics.ExecutablePath);
             var remoteUpdSha256 = deJsonData.Sha256;
-            expectedSha256 = remoteUpdSha256 ?? "";
             var patchFileName = $"{selfSha256}_{remoteUpdSha256}.patch";
             if (deJsonData.Patches.Contains(patchFileName))
             {
@@ -138,24 +135,6 @@ public class UpdatesMinioModel : IUpdateSource // 社区自己的更新系统格
                     entry.ExtractToFile(output, true);
                 }
             }
-        }));
-        // 【修复】此前更新包/补丁下载后直接替换并运行，从未校验 SHA-256；
-        // 下载被篡改或中途损坏时会用坏文件覆盖启动器。这里在应用完成后核对最终文件哈希，不一致就丢弃。
-        loaders.Add(new ModLoader.LoaderTask<string, int>("校验更新文件", _ =>
-        {
-            if (string.IsNullOrEmpty(expectedSha256)) return;
-            var actualSha256 = ModBase.GetFileSHA256(output);
-            if (string.Equals(actualSha256, expectedSha256, StringComparison.OrdinalIgnoreCase)) return;
-            try
-            {
-                File.Delete(output);
-            }
-            catch (Exception ex)
-            {
-                ModBase.Log(ex, "删除校验失败的更新文件失败", ModBase.LogLevel.Developer);
-            }
-
-            throw new Exception($"更新文件校验失败：期望 {expectedSha256}，实际 {actualSha256}，已丢弃该文件");
         }));
         return loaders;
     }
