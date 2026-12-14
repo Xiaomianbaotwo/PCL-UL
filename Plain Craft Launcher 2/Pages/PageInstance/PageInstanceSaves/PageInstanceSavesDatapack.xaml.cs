@@ -628,7 +628,10 @@ public partial class PageInstanceSavesDatapack : IRefreshable
             foreach (var FilePath in filePathList)
             {
                 var newFileName = ModBase.GetFileNameFromPath(FilePath);
-                var destFile = datapackFolder + newFileName;
+                // 【修复】原实现用 datapackFolder + newFileName 拼接，datapackFolder 由 Path.Combine 生成且不带
+                // 结尾分隔符，结果会写成“...\datapacksfoo.zip”落在存档根目录，datapacks 文件夹里仍是空的；
+                // 数据包既不生效，还会在存档目录留下多余文件。改为 Path.Combine 正确写入 datapacks 目录。
+                var destFile = Path.Combine(datapackFolder, newFileName);
 
                 if (File.Exists(destFile))
                     if (ModMain.MyMsgBox(Lang.Text("Instance.Resource.Install.OverwriteConfirm.Message", newFileName), Lang.Text("Instance.Resource.Install.OverwriteConfirm.Title"), Lang.Text("Common.Action.Overwrite"), Lang.Text("Common.Action.Cancel")) != 1)
