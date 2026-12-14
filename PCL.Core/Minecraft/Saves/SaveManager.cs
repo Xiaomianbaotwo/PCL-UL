@@ -214,6 +214,7 @@ public class SaveManager
         var tempPath = Path.Combine(dir, $"level{Guid.NewGuid():N}.dat");
         var backupPath = Path.Combine(dir, "level.dat_old");
         var targetPath = Path.Combine(dir, "level.dat");
+        var backupMoved = false;
 
         try
         {
@@ -230,6 +231,7 @@ public class SaveManager
             if (sourcePath == targetPath && File.Exists(targetPath))
             {
                 File.Move(targetPath, backupPath, overwrite: true);
+                backupMoved = true;
             }
 
             // 3. 重命名临时文件 → level.dat
@@ -237,6 +239,23 @@ public class SaveManager
         }
         catch
         {
+            // 【修复】原实现先把 level.dat 移成 level.dat_old，再改名临时文件；若第 3 步改名失败
+            // （磁盘写满、被杀毒/同步软件占用、权限变化等），存档目录里只剩 level.dat_old，
+            // 而 Minecraft 只认 level.dat，该存档会在世界列表中消失，看起来像存档丢失。
+            // 现在失败时把备份移回 level.dat，保证存档仍可被游戏识别。
+            if (backupMoved && !File.Exists(targetPath) && File.Exists(backupPath))
+            {
+                try
+                {
+                    File.Move(backupPath, targetPath);
+                }
+                catch (Exception restoreEx)
+                {
+                    LogWrapper.Warn(restoreEx, "Saves",
+                        $"写入 level.dat 失败且无法移回备份，原存档备份保留在 '{backupPath}'，请手动改名为 level.dat");
+                }
+            }
+
             TryDelete(tempPath);
             throw;
         }
