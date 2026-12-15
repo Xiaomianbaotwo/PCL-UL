@@ -152,6 +152,7 @@ public partial class FormMain
     private void FormMain_Loaded() // (sender As Object, e As RoutedEventArgs) Handles Me.Loaded
     {
         FormMain_SizeChanged();
+        ApplyWindowEdgeLayout();
         ModBase.applicationStartTick = TimeUtils.GetTimeTick();
         ModBase.frmHandle = new WindowInteropHelper(this).Handle;
         // 读取设置
@@ -469,8 +470,11 @@ public partial class FormMain
         var source = HwndSource.FromHwnd(hwnd);
         if (source is not null)
         {
-            // 渲染层允许 Alpha 通道通过
-            source.CompositionTarget.BackgroundColor = Colors.Transparent;
+            // 渲染层底色跟随窗口主题色。
+            // 原先固定为 Colors.Transparent，在关闭“透明效果”的机器、远程桌面或显卡降级的环境下，
+            // DWM 会把未绘制区域填成黑色，窗口四周就会出现一圈黑边。
+            source.CompositionTarget.BackgroundColor =
+                (TryFindResource("ColorBrushBackground") as SolidColorBrush)?.Color ?? Color.FromRgb(0xFB, 0xFB, 0xFB);
             // 魔改窗口边缘判定
             source.AddHook(_SizeWndProc);
         }
@@ -1344,6 +1348,51 @@ public partial class FormMain
                 ModVideoBack.VideoPlay();
                 break;
             }
+        }
+
+        ApplyWindowEdgeLayout();
+    }
+
+    /// <summary>
+    ///     最大化时去掉四周用于投影的 10px 留白，避免窗口边缘出现一条底色边框。
+    ///     还原时恢复 10px 留白与 6px 内容圆角，尺寸与原先保持一致。
+    /// </summary>
+    private void ApplyWindowEdgeLayout()
+    {
+        if (PanBack is null)
+            return;
+        var maximized = WindowState == WindowState.Maximized;
+        var margin = maximized ? new Thickness(0d) : new Thickness(10d);
+        if (PanBack.Margin != margin)
+            PanBack.Margin = margin;
+        var radius = maximized ? 0d : 6d;
+        if (!RectForm.RadiusX.Equals(radius))
+        {
+            RectForm.RadiusX = radius;
+            RectForm.RadiusY = radius;
+        }
+        if (PanBack.ActualWidth > 0d && PanBack.ActualHeight > 0d)
+            RectForm.Rect = new Rect(0d, 0d, PanBack.ActualWidth, PanBack.ActualHeight);
+        UpdateCompositionBackground();
+    }
+
+    /// <summary>
+    ///     让 DWM 合成层的清除色跟随窗口底色，避免部分环境下未绘制区域被填成黑色。
+    /// </summary>
+    private void UpdateCompositionBackground()
+    {
+        try
+        {
+            if (PresentationSource.FromVisual(this) is not HwndSource source || source.CompositionTarget is null)
+                return;
+            var color = (TryFindResource("ColorBrushBackground") as SolidColorBrush)?.Color
+                        ?? Color.FromRgb(0xFB, 0xFB, 0xFB);
+            if (source.CompositionTarget.BackgroundColor != color)
+                source.CompositionTarget.BackgroundColor = color;
+        }
+        catch (Exception ex)
+        {
+            LogWrapper.Error("窗口底色同步失败: " + ex.Message);
         }
     }
 
