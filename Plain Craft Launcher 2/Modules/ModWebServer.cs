@@ -2,6 +2,7 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using PCL.Core.App;
+using PCL.Core.App.Localization;
 using PCL.Core.IO.Net.Http;
 using PCL.Core.Link.Natayark;
 
@@ -322,7 +323,17 @@ public static class ModWebServer
                 }
 
 
-                var code = parameters["code"];
+                var code = parameters.TryGetValue("code", out var authCode) ? authCode : null;
+                // 【修复】回调里没有 code（用户在授权页点了取消、回调地址被重复打开）时，
+                // 原先 parameters["code"] 会抛 KeyNotFoundException，它发生在 completeCallback 之前，
+                // 于是登录按钮一直停在禁用状态、页面也永远收不到“已完成登录”的回调；
+                // 现在改为给出明确提示并照常恢复界面状态。
+                if (string.IsNullOrWhiteSpace(code))
+                {
+                    ModMain.MyMsgBox(Lang.Text("Tools.GameLink.Natayark.InvalidAuthCode"), isWarn: true);
+                    completeCallback?.Invoke();
+                    return OAuthCompleteStatus.Failed(Lang.Text("Tools.GameLink.Natayark.InvalidAuthCode"));
+                }
 
                 try
                 {
