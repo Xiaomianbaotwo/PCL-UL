@@ -99,6 +99,16 @@ public class MyImage : Image
                     ActualSource = resp;
                     return;
                 }
+
+                // 【修复】主地址与备用地址都下载失败时，回落到仍然存在的旧缓存。
+                // 原先这里直接结束，界面会一直停在加载占位图，用户看到的是空白图，
+                // 而缓存在下载失败时已经被 DownloadImageInternalAsync 删掉，等于彻底丢失。
+                if (enableCache && File.Exists(tempPath))
+                {
+                    ModBase.Log($"[Img] 缓存刷新失败，回落使用旧缓存（{url}）", ModBase.LogLevel.Developer);
+                    ActualSource = tempPath;
+                    return;
+                }
             }
             catch (Exception ex)
             {
@@ -161,7 +171,9 @@ public class MyImage : Image
         }
         catch (Exception ex)
         {
-            if (File.Exists(tempPath)) File.Delete(tempPath);
+            // 【修复】失败时只清理本次下载的临时文件，不再删除 tempPath：
+            // tempPath 只有在下载完全成功后才由 File.Move 写入，失败时它仍是上一次的有效缓存，
+            // 删掉会让网络抖动直接清空本地图片缓存，且界面再也无法回落到旧图。
             if (File.Exists(tempDownloadingPath)) File.Delete(tempDownloadingPath);
 
             ModBase.Log(ex, $"Try to get online image fail (url = {url}, dest = {tempPath})");
