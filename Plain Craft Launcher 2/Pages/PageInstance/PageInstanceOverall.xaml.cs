@@ -358,7 +358,10 @@ public partial class PageInstanceOverall
             {
                 if (isCaseChangedOnly)
                 {
-                    FileSystem.RenameDirectory(Path.Combine(newPath, $"{oldName}-natives"), $"{oldName}natives_temp");
+                    // 【修复】第一次重命名的临时目录名少了连字符（{oldName}natives_temp），
+                    // 第二次却按 {oldName}-natives_temp 查找，仅修改实例名大小写时必定抛 DirectoryNotFoundException；
+                    // 此时实例文件夹已经改名、Json 还没重写，留下一个 {oldName}natives_temp 残留目录并弹“重命名实例失败”。
+                    FileSystem.RenameDirectory(Path.Combine(newPath, $"{oldName}-natives"), $"{oldName}-natives_temp");
                     FileSystem.RenameDirectory(Path.Combine(newPath, $"{oldName}-natives_temp"), $"{newName}-natives");
                 }
                 else
