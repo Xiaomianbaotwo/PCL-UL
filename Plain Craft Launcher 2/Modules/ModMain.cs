@@ -1158,8 +1158,12 @@ public static class ModMain
         } while (false);
 
         // 使用备用路径
+        // 【修复】备用路径原先没有末尾的反斜杠，违反本方法“以 \ 结尾”的约定：
+        // 调用方直接拼接文件名（如 RequestTaskTempFolder() + "forge_installer.jar"、
+        // $"{installTemp}{archiveBaseFolder}{logo}.png"）时会写到 TaskTemp 根目录或拼出不存在的路径，
+        // 导致 MMC 整合包图标迁移被跳过、Forge 安装器的 _unrar 目录落在共享的 TaskTemp 根目录。
         resultFolder =
-            Path.Combine(SystemPaths.DriveLetter, "ProgramData", "PCL", "TaskTemp", $"{ModBase.GetUuid()}-{RandomUtils.NextInt(0, 1000000)}");
+            Path.Combine(SystemPaths.DriveLetter, "ProgramData", "PCL", "TaskTemp", $"{ModBase.GetUuid()}-{RandomUtils.NextInt(0, 1000000)}") + @"\";
         Directory.CreateDirectory(resultFolder);
         ModBase.CheckPermission(resultFolder);
         return resultFolder;
