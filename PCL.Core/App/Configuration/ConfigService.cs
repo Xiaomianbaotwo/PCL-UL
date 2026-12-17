@@ -196,7 +196,10 @@ public sealed partial class ConfigService
                         ArgumentNullException.ThrowIfNull(argument);
                         var dir = Path.GetFullPath(argument.ToString()!);
                         var configPath = Path.Combine(dir, "PCL", "config.v1.yml");
-                        if (!File.Exists(dir)) _TryMigrate(dir, [
+                        // 【修复】原先判断 !File.Exists(dir) 且把目录 dir 传给 _TryMigrate：File.Exists 对目录恒为 false，
+                        // 且迁移图的目标节点是 configPath，传 dir 时找不到最短路径，实例旧版 PCL\setup.ini 永远不会被迁移。
+                        // 改为仅在目标配置不存在时，以 configPath 作为迁移目标。
+                        if (!File.Exists(configPath)) _TryMigrate(configPath, [
                             new ConfigMigration
                             {
                                 From = Path.Combine(dir, "PCL", "setup.ini"),
