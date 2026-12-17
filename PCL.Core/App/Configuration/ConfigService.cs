@@ -292,8 +292,9 @@ public sealed partial class ConfigService
         }
         catch (Exception ex)
         {
-            var currentSection = _isConfigItemsInitialized ? "OBSERVER" :
-                _isProvidersInitialized ? "CONFIG_ITEM" : "PROVIDER";
+            // 【修复】阶段判断与初始化顺序（配置项 → 提供方 → 观察器）相反，配置项失败会被报成 PROVIDER、提供方失败会被报成 OBSERVER，误导排查。
+            var currentSection = !_isConfigItemsInitialized ? "CONFIG_ITEM" :
+                !_isProvidersInitialized ? "PROVIDER" : "OBSERVER";
             string msg;
 #if DEBUG
             msg = Lang.Text("Config.Error.LoadFailed.DebugMessage", currentSection);
