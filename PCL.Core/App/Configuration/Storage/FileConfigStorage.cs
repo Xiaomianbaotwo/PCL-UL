@@ -46,7 +46,25 @@ public class FileConfigStorage : ConfigStorage
                     // 读入并合并暂存操作
                     var (key, action) = await reader.ReadAsync(cancelToken);
                     writeActionMap[key] = action;
-                    if (Environment.TickCount64 - lastSyncTick < syncInterval || cancelToken.IsCancellationRequested) continue;
+                    // 【修复】原实现只在下一笔写入到来时才检查 1 秒合并窗口，若此后没有新写入，这笔配置会一直停在内存里，
+                    // 直到下一次写入或正常退出，异常退出（崩溃、强杀）时丢失修改。改为在窗口内主动等待到期后落盘。
+                    while (true)
+                    {
+                        var remaining = syncInterval - (Environment.TickCount64 - lastSyncTick);
+                        if (remaining <= 0) break;
+                        using var windowCts = CancellationTokenSource.CreateLinkedTokenSource(cancelToken);
+                        windowCts.CancelAfter((int)Math.Min(remaining, int.MaxValue));
+                        try
+                        {
+                            if (!await reader.WaitToReadAsync(windowCts.Token)) break;
+                            while (reader.TryRead(out var pendingItem))
+                                writeActionMap[pendingItem.Item1] = pendingItem.Item2;
+                        }
+                        catch (OperationCanceledException) when (!cancelToken.IsCancellationRequested)
+                        {
+                            break; // 合并窗口到期
+                        }
+                    }
                     // 同步文件
                     Sync();
                     lastSyncTick = Environment.TickCount64;
