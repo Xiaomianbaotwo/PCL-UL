@@ -35,6 +35,27 @@ public class HashStorage(string folder, IHashProvider hashProvider, bool compres
         if (hash is not null && hash.Length != hashProvider.Length)
             throw new ArgumentException("Provide hash is not correct", nameof(hash));
 
+        // 【修复】非可寻址流在计算哈希时会被读到末尾且无法回退，需先落临时文件，否则随后写入的是空内容
+        if (!input.CanSeek && hash is null)
+        {
+            var tempPath = Path.Combine(Path.GetTempPath(), $"pcl-hashstorage-{Guid.NewGuid():N}.tmp");
+            try
+            {
+                await using (var temp = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    await input.CopyToAsync(temp).ConfigureAwait(false);
+                }
+
+                await using var tempInput = File.OpenRead(tempPath);
+                return await PutAsync(tempInput, null).ConfigureAwait(false);
+            }
+            finally
+            {
+                try { File.Delete(tempPath); }
+                catch (Exception ex) { LogWrapper.Debug(ex, "HashStorage", $"清理临时文件失败：{tempPath}"); }
+            }
+        }
+
         if (input.CanSeek) input.Position = 0;
 
         var fileHash = hash ?? (await hashProvider.ComputeHashAsync(input).ConfigureAwait(false)).ToHexString();
@@ -43,6 +64,8 @@ public class HashStorage(string folder, IHashProvider hashProvider, bool compres
         if (correctMisplacedFile && _CorrectMisplacedFile(fileHash)) LogWrapper.Info("HashStorage", "Move misplaced file into correct folder");
         //检查是否已存在保存的文件
         if (File.Exists(destPath)) return fileHash;
+        // 【修复】计算哈希会把流读到末尾，写入目标文件前必须回到起点，否则会写入空文件
+        if (input.CanSeek) input.Position = 0;
         await using var destinationFs = _GetSaveStream(destPath);
         await input.CopyToAsync(destinationFs).ConfigureAwait(false);
         return fileHash;
