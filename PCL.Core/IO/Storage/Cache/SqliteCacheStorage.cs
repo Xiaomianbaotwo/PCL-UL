@@ -31,17 +31,31 @@ public class SqliteCacheStorage(string dbPath) : IDisposable
         return conn;
     }
 
-    public async Task CleanupStartupAsync()
+    public async Task<List<string?>> CleanupStartupAsync()
     {
         await using var conn = await _CreateConnectionAsync().ConfigureAwait(false);
+        var fileHashes = new List<string?>();
+        await using (var selectCmd = conn.CreateCommand())
+        {
+            // 【修复】expires_at 为 ISO-8601 字符串，直接与 datetime('now') 文本比较无法比较同一天的时间；改用 julianday 统一解析
+            selectCmd.CommandText = "SELECT DISTINCT file_hash FROM cache_entries WHERE file_hash IS NOT NULL AND expires_at IS NOT NULL AND julianday(expires_at) < julianday('now')";
+            await using var reader = await selectCmd.ExecuteReaderAsync().ConfigureAwait(false);
+            while (await reader.ReadAsync().ConfigureAwait(false))
+            {
+                fileHashes.Add(reader.GetString(0));
+            }
+        }
+
         await using var cmd = conn.CreateCommand();
 
-        cmd.CommandText = "DELETE FROM cache_entries WHERE expires_at IS NOT NULL AND expires_at < datetime('now')";
+        cmd.CommandText = "DELETE FROM cache_entries WHERE expires_at IS NOT NULL AND julianday(expires_at) < julianday('now')";
         await cmd.ExecuteNonQueryAsync().ConfigureAwait(false);
 
         await using var walCmd = conn.CreateCommand();
         walCmd.CommandText = "PRAGMA wal_checkpoint(TRUNCATE)";
         await walCmd.ExecuteNonQueryAsync().ConfigureAwait(false);
+
+        return fileHashes;
     }
 
     #region cache_entries
@@ -128,7 +142,9 @@ public class SqliteCacheStorage(string dbPath) : IDisposable
         {
             await using var conn = await _CreateConnectionAsync().ConfigureAwait(false);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = "DELETE FROM cache_entries WHERE expires_at IS NOT NULL AND datetime(expires_at) < datetime('now')";
+            // 【修复】julianday 保留亚秒精度，避免 datetime() 截断到整秒导致刚好在到期点附近的条目延迟删除
+            cmd.CommandText = "DELETE FROM cache_entries WHERE expires_at IS NOT NULL AND julianday(expires_at) < julianday(@now)";
+            cmd.Parameters.AddWithValue("@now", now.ToUniversalTime().ToString("O"));
             var affected = await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
             return affected;
         }
@@ -136,6 +152,22 @@ public class SqliteCacheStorage(string dbPath) : IDisposable
         {
             _writeLock.Release();
         }
+    }
+
+    public async Task<List<string?>> GetExpiredFileHashesAsync(DateTime now, CancellationToken ct)
+    {
+        await using var conn = await _CreateConnectionAsync().ConfigureAwait(false);
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT DISTINCT file_hash FROM cache_entries WHERE file_hash IS NOT NULL AND expires_at IS NOT NULL AND julianday(expires_at) < julianday(@now)";
+        cmd.Parameters.AddWithValue("@now", now.ToUniversalTime().ToString("O"));
+
+        await using var reader = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+        var hashes = new List<string?>();
+        while (await reader.ReadAsync(ct).ConfigureAwait(false))
+        {
+            hashes.Add(reader.GetString(0));
+        }
+        return hashes;
     }
 
     public async Task<int> DeleteByGroupAsync(string groupName, CancellationToken ct)
@@ -172,6 +204,25 @@ public class SqliteCacheStorage(string dbPath) : IDisposable
         return hashes;
     }
 
+    public async Task<List<string?>> GetFileHashesByTagAsync(string tag, CancellationToken ct)
+    {
+        await using var conn = await _CreateConnectionAsync().ConfigureAwait(false);
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT DISTINCT file_hash FROM cache_entries WHERE file_hash IS NOT NULL AND (tags = @t OR tags LIKE @p1 OR tags LIKE @p2 OR tags LIKE @p3)";
+        cmd.Parameters.AddWithValue("@t", tag);
+        cmd.Parameters.AddWithValue("@p1", $"{tag},%");
+        cmd.Parameters.AddWithValue("@p2", $"%,{tag},%");
+        cmd.Parameters.AddWithValue("@p3", $"%,{tag}");
+
+        await using var reader = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+        var hashes = new List<string?>();
+        while (await reader.ReadAsync(ct).ConfigureAwait(false))
+        {
+            hashes.Add(reader.GetString(0));
+        }
+        return hashes;
+    }
+
     public async Task<List<string?>> GetAllFileHashesAsync(CancellationToken ct)
     {
         await using var conn = await _CreateConnectionAsync().ConfigureAwait(false);
@@ -185,6 +236,16 @@ public class SqliteCacheStorage(string dbPath) : IDisposable
             hashes.Add(reader.GetString(0));
         }
         return hashes;
+    }
+
+    public async Task<bool> IsFileHashReferencedAsync(string fileHash, CancellationToken ct)
+    {
+        await using var conn = await _CreateConnectionAsync().ConfigureAwait(false);
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT EXISTS(SELECT 1 FROM cache_entries WHERE file_hash = @file_hash LIMIT 1)";
+        cmd.Parameters.AddWithValue("@file_hash", fileHash);
+        var result = await cmd.ExecuteScalarAsync(ct).ConfigureAwait(false);
+        return Convert.ToInt64(result) != 0;
     }
 
     public async Task<int> DeleteByTagAsync(string tag, CancellationToken ct)
@@ -212,7 +273,8 @@ public class SqliteCacheStorage(string dbPath) : IDisposable
     {
         await using var conn = await _CreateConnectionAsync().ConfigureAwait(false);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT COUNT(*) AS total, COALESCE(SUM(data_size), 0) AS total_size, COALESCE(SUM(CASE WHEN expires_at < datetime('now') THEN 1 ELSE 0 END), 0) AS expired, COALESCE(SUM(CASE WHEN entry_type = 0 THEN 1 ELSE 0 END), 0) AS inline, COALESCE(SUM(CASE WHEN entry_type = 1 THEN 1 ELSE 0 END), 0) AS file_ref FROM cache_entries";
+        // 【修复】expires_at 存的是 ISO-8601 字符串，直接与 datetime('now') 比较格式不一致，改用 julianday 判断过期
+        cmd.CommandText = "SELECT COUNT(*) AS total, COALESCE(SUM(data_size), 0) AS total_size, COALESCE(SUM(CASE WHEN expires_at IS NOT NULL AND julianday(expires_at) < julianday('now') THEN 1 ELSE 0 END), 0) AS expired, COALESCE(SUM(CASE WHEN entry_type = 0 THEN 1 ELSE 0 END), 0) AS inline, COALESCE(SUM(CASE WHEN entry_type = 1 THEN 1 ELSE 0 END), 0) AS file_ref FROM cache_entries";
         await using var reader = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
         if (await reader.ReadAsync(ct).ConfigureAwait(false))
         {
