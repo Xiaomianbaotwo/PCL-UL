@@ -75,7 +75,8 @@ public class CacheService : ICacheService, IAsyncDisposable
 
         await _schemaManager.EnsureCurrentSchemaAsync().ConfigureAwait(false);
 
-        await _db.CleanupStartupAsync().ConfigureAwait(false);
+        var expiredFileHashes = await _db.CleanupStartupAsync().ConfigureAwait(false);
+        await CacheFileCleanup.DeleteUnreferencedFilesAsync(_db, _files, expiredFileHashes).ConfigureAwait(false);
 
         _eviction.Start();
 
@@ -87,6 +88,7 @@ public class CacheService : ICacheService, IAsyncDisposable
     {
         _ThrowIfNotReady();
         policy ??= CachePolicy.Default;
+        var previous = await _db.LookupAsync(key, ct).ConfigureAwait(false);
 
         var (bytes, inline) = _Serialize(value);
 
@@ -123,6 +125,11 @@ public class CacheService : ICacheService, IAsyncDisposable
         }
 
         await _db.UpsertAsync(entry, ct).ConfigureAwait(false);
+        // 【修复】覆盖同一缓存键后，旧文件可能已无任何条目引用，需主动清理避免磁盘泄漏
+        if (previous?.FileHash is not null && !string.Equals(previous.FileHash, entry.FileHash, StringComparison.Ordinal))
+        {
+            await CacheFileCleanup.DeleteUnreferencedFilesAsync(_db, _files, [previous.FileHash], ct).ConfigureAwait(false);
+        }
 
         _eviction.CheckThreshold();
     }
@@ -141,7 +148,7 @@ public class CacheService : ICacheService, IAsyncDisposable
             await _db.DeleteAsync(key, ct).ConfigureAwait(false);
             if (entry.FileHash is not null)
             {
-                await _files.ReleaseAsync(entry.FileHash).ConfigureAwait(false);
+                await CacheFileCleanup.DeleteUnreferencedFilesAsync(_db, _files, [entry.FileHash], ct).ConfigureAwait(false);
             }
             Interlocked.Increment(ref _misses);
             return CacheResult<T>.Miss;
@@ -199,12 +206,13 @@ public class CacheService : ICacheService, IAsyncDisposable
             return false;
         }
 
-        if (entry.FileHash is not null)
+        var deleted = await _db.DeleteAsync(key, CancellationToken.None).ConfigureAwait(false);
+        if (deleted && entry.FileHash is not null)
         {
-            await _files.ReleaseAsync(entry.FileHash).ConfigureAwait(false);
+            await CacheFileCleanup.DeleteUnreferencedFilesAsync(_db, _files, [entry.FileHash]).ConfigureAwait(false);
         }
 
-        return await _db.DeleteAsync(key, CancellationToken.None).ConfigureAwait(false);
+        return deleted;
     }
 
 
@@ -227,6 +235,7 @@ public class CacheService : ICacheService, IAsyncDisposable
     {
         _ThrowIfNotReady();
         policy ??= CachePolicy.Default;
+        var previous = await _db.LookupAsync(key, ct).ConfigureAwait(false);
 
         var hash = await _files.StoreAsync(source).ConfigureAwait(false);
         var entry = new CacheEntry
@@ -243,6 +252,11 @@ public class CacheService : ICacheService, IAsyncDisposable
             ExpiresAt = _ComputeExpiry(policy),
         };
         await _db.UpsertAsync(entry, ct).ConfigureAwait(false);
+        // 【修复】覆盖同一缓存键后，旧文件可能已无任何条目引用，需主动清理避免磁盘泄漏
+        if (previous?.FileHash is not null && !string.Equals(previous.FileHash, hash, StringComparison.Ordinal))
+        {
+            await CacheFileCleanup.DeleteUnreferencedFilesAsync(_db, _files, [previous.FileHash], ct).ConfigureAwait(false);
+        }
         _eviction.CheckThreshold();
         return hash;
     }
@@ -256,31 +270,30 @@ public class CacheService : ICacheService, IAsyncDisposable
         // 先收集要被删除的文件 hash（用于清理 FileCacheStore）
         var fileHashes = await _db.GetFileHashesByGroupAsync(groupName, CancellationToken.None).ConfigureAwait(false);
 
-        // 逐个释放文件
-        foreach (var hash in fileHashes)
-        {
-            if (hash is not null)
-            {
-                await _files.ReleaseAsync(hash).ConfigureAwait(false);
-            }
-        }
-
-        // 删除数据库中的记录
-        return await _db.DeleteByGroupAsync(groupName, CancellationToken.None).ConfigureAwait(false);
+        // 先删除数据库记录，再按剩余引用清理文件，避免删掉其他分组仍在使用的共享文件
+        var deleted = await _db.DeleteByGroupAsync(groupName, CancellationToken.None).ConfigureAwait(false);
+        await CacheFileCleanup.DeleteUnreferencedFilesAsync(_db, _files, fileHashes).ConfigureAwait(false);
+        return deleted;
     }
 
     /// <inheritdoc/>
-    public Task<int> DeleteByTagAsync(string tag)
+    public async Task<int> DeleteByTagAsync(string tag)
     {
         _ThrowIfNotReady();
-        return _db.DeleteByTagAsync(tag, CancellationToken.None);
+        var fileHashes = await _db.GetFileHashesByTagAsync(tag, CancellationToken.None).ConfigureAwait(false);
+        var deleted = await _db.DeleteByTagAsync(tag, CancellationToken.None).ConfigureAwait(false);
+        await CacheFileCleanup.DeleteUnreferencedFilesAsync(_db, _files, fileHashes).ConfigureAwait(false);
+        return deleted;
     }
 
     /// <inheritdoc/>
     public async Task<int> DeleteExpiredAsync()
     {
         _ThrowIfNotReady();
-        var count = await _db.DeleteExpiredAsync(DateTime.UtcNow, CancellationToken.None).ConfigureAwait(false);
+        var now = DateTime.UtcNow;
+        var fileHashes = await _db.GetExpiredFileHashesAsync(now, CancellationToken.None).ConfigureAwait(false);
+        var count = await _db.DeleteExpiredAsync(now, CancellationToken.None).ConfigureAwait(false);
+        await CacheFileCleanup.DeleteUnreferencedFilesAsync(_db, _files, fileHashes).ConfigureAwait(false);
         _eviction.CheckThreshold();
         return count;
     }
@@ -307,15 +320,8 @@ public class CacheService : ICacheService, IAsyncDisposable
     {
         _ThrowIfNotReady();
 
-        // 先释放所有文件引用
+        // 先收集文件 hash，清空数据库后按无引用状态统一清理物理文件
         var fileHashes = await _db.GetAllFileHashesAsync(CancellationToken.None).ConfigureAwait(false);
-        foreach (var hash in fileHashes)
-        {
-            if (hash is not null)
-            {
-                await _files.ReleaseAsync(hash).ConfigureAwait(false);
-            }
-        }
 
         // 清空所有表
         await using var conn = new SqliteConnection($"Data Source={_options.DatabasePath}");
@@ -328,6 +334,7 @@ public class CacheService : ICacheService, IAsyncDisposable
                           VACUUM;
                           """;
         await cmd.ExecuteNonQueryAsync().ConfigureAwait(false);
+        await CacheFileCleanup.DeleteUnreferencedFilesAsync(_db, _files, fileHashes).ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
