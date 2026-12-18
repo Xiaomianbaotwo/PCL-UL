@@ -54,7 +54,10 @@ internal class CacheEvictionService(SqliteCacheStorage db, FileCacheStorage file
             try
             {
                 await Task.Delay(options.EvictionInterval, ct).ConfigureAwait(false);
-                await db.DeleteExpiredAsync(DateTime.UtcNow, ct).ConfigureAwait(false);
+                var now = DateTime.UtcNow;
+                var expiredFileHashes = await db.GetExpiredFileHashesAsync(now, ct).ConfigureAwait(false);
+                await db.DeleteExpiredAsync(now, ct).ConfigureAwait(false);
+                await CacheFileCleanup.DeleteUnreferencedFilesAsync(db, files, expiredFileHashes, ct).ConfigureAwait(false);
 
                 var stats = await db.GetStatsAsync(ct).ConfigureAwait(false);
                 var excess = stats.TotalSizeBytes - (options.MaxCacheSize - options.ReserveBytes);
@@ -98,10 +101,13 @@ internal class CacheEvictionService(SqliteCacheStorage db, FileCacheStorage file
 
                 if (can.EntryType is EntryType.FileRef && can.FileHash is not null)
                 {
-                    await files.ForceDeleteAsync(can.FileHash).ConfigureAwait(false);
+                    // 【修复】同一内容可能被多个缓存键共享文件，淘汰前需确认数据库已无其他条目引用
+                    await CacheFileCleanup.DeleteUnreferencedFilesAsync(db, files, [can.FileHash], ct).ConfigureAwait(false);
                 }
 
                 freed += can.DataSize;
+                // 【修复】达到需要释放的容量后立即停止，避免把同一批次中多余的缓存条目一并淘汰
+                if (freed >= targetBytes) break;
             }
         }
     }
