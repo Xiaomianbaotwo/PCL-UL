@@ -141,11 +141,12 @@ public sealed class TcpForwardWorker : IDisposable
             LogWrapper.Info(ModuleName, $"开始 TCP 转发 {clientSocket.RemoteEndPoint} <-> {targetSocket.RemoteEndPoint}({connectionId})");
 
             // 使用高性能的 SocketAsyncEventArgs 进行双向转发
-            var forwardTask1 = _ForwardDataAsync(clientSocket, targetSocket, _cfg.BufferSize, cts.Token);
-            var forwardTask2 = _ForwardDataAsync(targetSocket, clientSocket, _cfg.BufferSize, cts.Token);
+            var forwardTask1 = _ForwardDataAsync(clientSocket, targetSocket, _cfg.BufferSize, cts);
+            var forwardTask2 = _ForwardDataAsync(targetSocket, clientSocket, _cfg.BufferSize, cts);
 
-            // 等待任意一个方向的数据转发完成
-            await Task.WhenAny(forwardTask1, forwardTask2).ConfigureAwait(false);
+            // 【修复】收到一端 FIN 只应关闭该方向发送端，原实现任意一个方向结束后就取消整个连接，
+            // 会把另一方向尚未发送完的响应直接截断（典型场景：客户端发送请求后半关闭写端，仅等待服务端响应）。
+            await Task.WhenAll(forwardTask1, forwardTask2).ConfigureAwait(false);
             await cts.CancelAsync().ConfigureAwait(false);
 
             LogWrapper.Debug(ModuleName, $"TCP 转发 {connectionId} 已结束");
@@ -165,17 +166,34 @@ public sealed class TcpForwardWorker : IDisposable
         }
     }
 
-    private static async Task _ForwardDataAsync(Socket source, Socket destination, uint bufferSize, CancellationToken cancellationToken)
+    private static async Task _ForwardDataAsync(Socket source, Socket destination, uint bufferSize, CancellationTokenSource connectionCts)
     {
         using var bufferOwner = MemoryPool<byte>.Shared.Rent((int)bufferSize);
         var buffer = bufferOwner.Memory;
+        var cancellationToken = connectionCts.Token;
         
         try
         {
             while (!cancellationToken.IsCancellationRequested)
             {
                 var bytesRead = await source.ReceiveAsync(buffer, SocketFlags.None, cancellationToken).ConfigureAwait(false);
-                if (bytesRead == 0) break; // 连接已关闭
+                if (bytesRead == 0)
+                {
+                    // 【修复】对端正常关闭发送方向时，将对端 FIN 传给目标端，但保留反方向继续转发
+                    try
+                    {
+                        destination.Shutdown(SocketShutdown.Send);
+                    }
+                    catch (SocketException)
+                    {
+                        connectionCts.Cancel();
+                    }
+                    catch (ObjectDisposedException)
+                    {
+                        /* 目标端已关闭，无需再传播 FIN */
+                    }
+                    break;
+                }
 
                 var bytesSend = 0;
                 while (bytesRead > bytesSend)
@@ -186,10 +204,30 @@ public sealed class TcpForwardWorker : IDisposable
                     bytesSend += currentSend;
                 }
 
-                if (bytesRead != bytesSend) break; // 外层关闭
+                if (bytesRead != bytesSend)
+                {
+                    // 【修复】发送未完整写出说明连接已异常中断，取消另一方向避免其继续悬挂
+                    connectionCts.Cancel();
+                    break;
+                }
             }
         }
-        catch {/* 忽略错误 */}
+        catch (OperationCanceledException)
+        {
+            // 连接取消，正常退出
+        }
+        catch
+        {
+            // 【修复】一方发生网络异常时取消关联方向，避免半开连接残留
+            try
+            {
+                connectionCts.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+                /* 忽略 */
+            }
+        }
     }
 
     private bool _disposed;
