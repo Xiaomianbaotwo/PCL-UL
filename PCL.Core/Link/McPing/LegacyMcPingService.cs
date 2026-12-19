@@ -1,6 +1,7 @@
 using PCL.Core.Link.McPing.Model;
 using PCL.Core.Logging;
 using System;
+using System.Buffers.Binary;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -78,19 +79,28 @@ public class LegacyMcPingService : IMcPingService
         await stream.CopyToAsync(ms, linkedCts.Token);
         so.Close();
         var retData = ms.ToArray();
-        if (retData.Length < 21 || (retData.Length >= 21 && retData[0] != 0xff))
+        if (retData.Length < 3 || retData[0] != 0xff)
         {
             LogWrapper.Info("McPing", $"Unknown response from {_endpoint}, ignore");
             return null;
         }
 
-        var retRep = Encoding.UTF8.GetString(retData);
         try
         {
-            var retPart = retRep.Split(["\0\0\0"], StringSplitOptions.None);
-            retPart = retPart
-                .Select(s => new string([.. s.Where((_, index) => index % 2 == 0)]))
-                .ToArray();
+            // 【修复】旧版协议响应格式为 0xFF + 大端字符数 + UTF-16BE 文本，
+            // 原实现按 UTF-8 解码后靠剔除奇偶字符拆分字段，遇到中文等非 ASCII 字符时
+            // 解码错位、字段无法拆分，导致 MOTD 含中文的 1.6 及以下服务器探测恒为 null。
+            var declaredCharCount = BinaryPrimitives.ReadUInt16BigEndian(retData.AsSpan(1, 2));
+            var payloadOffset = 3;
+            var availableByteCount = retData.Length - payloadOffset;
+            var payloadByteCount = declaredCharCount > 0
+                ? Math.Min(availableByteCount, declaredCharCount * 2)
+                : availableByteCount;
+            payloadByteCount -= payloadByteCount % 2;
+            var retRep = Encoding.BigEndianUnicode
+                .GetString(retData, payloadOffset, payloadByteCount)
+                .TrimEnd('\0');
+            var retPart = retRep.Split('\0');
             if (retPart.Length < 6)
                 return null;
             return new McPingResult(new McPingVersionResult(retPart[2], int.Parse(retPart[1])),
