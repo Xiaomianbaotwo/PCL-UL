@@ -314,8 +314,9 @@ public static class FileDownloader
     private static void PromoteTempFile(string localPath)
     {
         var tempPath = localPath + ModNet.NetDownloadEnd;
-        if (File.Exists(localPath) || !File.Exists(tempPath))
-            return;
+        // 【修复】保留原有目标文件直到临时文件完整下载并校验通过；临时文件缺失时必须报错，避免把旧文件误判为下载成功
+        if (!File.Exists(tempPath))
+            throw new IOException($"下载未产生临时文件：{localPath}");
 
         for (var retry = 0; retry < 5; retry++)
         {
@@ -334,7 +335,7 @@ public static class FileDownloader
     private static void CleanupTempFiles(string localPath)
     {
         var tempPath = localPath + ModNet.NetDownloadEnd;
-        TryDeleteFile(localPath);
+        // 【修复】失败清理只能删除未完成的临时文件，不能删除已存在的目标文件，否则下载失败会导致原有文件丢失
         TryDeleteFile(tempPath);
     }
 
