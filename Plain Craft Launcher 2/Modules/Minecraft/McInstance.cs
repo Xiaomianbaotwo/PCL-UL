@@ -10,6 +10,12 @@ namespace PCL;
 
 public class McInstance
     {
+        // 【修复】记录当前线程正在加载 JSON 的实例路径，防止自引用或循环继承时无限递归导致栈溢出。
+        [ThreadStatic]
+        private static HashSet<string>? _loadingJsonObjectPaths;
+
+        private sealed class InstanceDependencyRecursionException(string message) : Exception(message);
+
         /// <summary>
         ///     显示的描述文本。
         /// </summary>
@@ -436,9 +442,15 @@ public class McInstance
             {
                 if (field is null)
                 {
-                    var text = JsonText; // 触发 JsonText 的 Get 事件
+                    // 【修复】同一线程递归加载继承实例时记录正在读取的实例路径，避免循环依赖触发 StackOverflowException。
+                    var loadingPaths = _loadingJsonObjectPaths ??= new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    var pathKey = Path.GetFullPath(PathInstance).TrimEnd('\\', '/');
+                    if (!loadingPaths.Add(pathKey))
+                        throw new InstanceDependencyRecursionException(
+                            Lang.Text("Minecraft.Error.DependencyRecursion", Name));
                     try
                     {
+                        var text = JsonText; // 触发 JsonText 的 Get 事件
                         field = (JsonObject)ModBase.GetJson(text);
                         // 转换 HMCL 关键项
                         if (field.ContainsKey("patches") && !field.ContainsKey("time"))
@@ -493,8 +505,9 @@ public class McInstance
                                 if (Equals(inheritInstanceName, Name))
                                 {
                                     ModBase.Log("[Minecraft] 自引用的继承实例：" + Name, ModBase.LogLevel.Debug);
-                                    inheritInstanceName = "";
-                                    break;
+                                    // 【修复】自引用应作为依赖循环抛出，交由 Check 标记为损坏实例，避免后续递归或死循环。
+                                    throw new InstanceDependencyRecursionException(
+                                        Lang.Text("Minecraft.Error.DependencyRecursion", inheritInstanceName));
                                 }
 
                                 Recheck: ;
@@ -502,11 +515,7 @@ public class McInstance
                                 if (!Equals(inheritInstanceName, ""))
                                 {
                                     var inheritInstance = new McInstance(inheritInstanceName?.ToString() ?? "");
-                                    // 继续循环
-                                    if (Equals(inheritInstance.InheritInstanceName,
-                                            inheritInstanceName))
-                                        throw new Exception(Lang.Text("Minecraft.Error.DependencyRecursion",
-                                            inheritInstanceName));
+                                    // 继续循环（【修复】由 JsonObject 的加载集合统一检测多级循环，不再依赖父级自引用预判）
                                     inheritInstanceName = inheritInstance.InheritInstanceName;
                                     // 合并
                                     inheritInstance.JsonObject.Merge(field);
@@ -514,15 +523,29 @@ public class McInstance
                                     goto Recheck;
                                 }
                             }
+                            catch (InstanceDependencyRecursionException)
+                            {
+                                // 【修复】依赖循环异常必须向上传递，不能当作普通合并失败吞掉。
+                                throw;
+                            }
                             catch (Exception ex)
                             {
                                 ModBase.Log(ex, "合并实例依赖项 JSON 失败（" + (inheritInstanceName ?? "null") + "）");
                             }
                         } while (false);
                     }
+                    catch (InstanceDependencyRecursionException)
+                    {
+                        // 【修复】保留依赖循环的明确错误提示，供 Check 展示给用户。
+                        throw;
+                    }
                     catch (Exception ex)
                     {
                         throw new Exception(Lang.Text("Minecraft.Error.InitInstanceJsonFailed", Name ?? "null"), ex);
+                    }
+                    finally
+                    {
+                        loadingPaths.Remove(pathKey);
                     }
                 }
 
