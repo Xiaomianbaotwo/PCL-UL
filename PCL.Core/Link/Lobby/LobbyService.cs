@@ -126,8 +126,9 @@ public class LobbyService() : GeneralService("lobby", "LobbyService")
     }
 
     private static bool _IsEasyTierCoreFileNotExist() =>
-        !File.Exists(Path.Combine(EasyTierMetadata.EasyTierFilePath, "easytier-core.exe")) &&
-        !File.Exists(Path.Combine(EasyTierMetadata.EasyTierFilePath, "Packet.dll")) &&
+        // 【修复】core、Packet.dll、cli 任意一个缺失都属于依赖不完整，原实现用 && 导致只缺部分文件时不会触发下载修复
+        !File.Exists(Path.Combine(EasyTierMetadata.EasyTierFilePath, "easytier-core.exe")) ||
+        !File.Exists(Path.Combine(EasyTierMetadata.EasyTierFilePath, "Packet.dll")) ||
         !File.Exists(Path.Combine(EasyTierMetadata.EasyTierFilePath, "easytier-cli.exe"));
 
 
