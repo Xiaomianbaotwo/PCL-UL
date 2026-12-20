@@ -40,14 +40,19 @@ public class JavaManager
     {
         try
         {
-            var items = _javaEntrys
-                .Select(x => new JavaStorageItem()
-                {
-                    Path = x.Value.Installation.JavaExePath,
-                    IsEnable = x.Value.IsEnabled,
-                    Source = x.Value.Source
-                })
-                .ToArray();
+            JavaStorageItem[] items;
+            // 【修复】与扫描线程共用同一把锁生成快照，避免遍历字典时遇到并发写入导致异常。
+            lock (_javaEntrys)
+            {
+                items = _javaEntrys
+                    .Select(x => new JavaStorageItem()
+                    {
+                        Path = x.Value.Installation.JavaExePath,
+                        IsEnable = x.Value.IsEnabled,
+                        Source = x.Value.Source
+                    })
+                    .ToArray();
+            }
             States.Game.JavaList = JsonSerializer.Serialize(items, JsonCompat.SerializerOptions);
         }
         catch(Exception ex)
@@ -146,23 +151,27 @@ public class JavaManager
             }
         });
 
-        var scannedEntries = pathSet.Keys
+        var parsedInstalls = pathSet.Keys
             .Select(_parser.Parse)
             .Where(inst => inst is not null)
-            .Select(inst => new JavaEntry
-            {
-                Installation = inst!,
-                IsEnabled = _javaEntrys.TryGetValue(_NormalizePath(inst!.JavaExePath), out var existingJava)
-                    ? existingJava.IsEnabled
-                    : _ShouldEnableByDefault(inst!),
-                Source = JavaSource.AutoScanned
-            })
+            .Select(inst => inst!)
             .ToList();
+        var defaultEnabled = parsedInstalls.Select(_ShouldEnableByDefault).ToList();
 
+        // 【修复】读取已有启用状态与写入新条目必须在同一把锁内完成，避免与 UI 线程并发访问字典。
         lock (_javaEntrys)
         {
-            foreach(var entry in scannedEntries)
+            for (var i = 0; i < parsedInstalls.Count; i++)
             {
+                var inst = parsedInstalls[i];
+                var entry = new JavaEntry
+                {
+                    Installation = inst,
+                    IsEnabled = _javaEntrys.TryGetValue(_NormalizePath(inst.JavaExePath), out var existingJava)
+                        ? existingJava.IsEnabled
+                        : defaultEnabled[i],
+                    Source = JavaSource.AutoScanned
+                };
                 _javaEntrys[entry.Installation.JavaExePath] = entry;
             }
         }
@@ -181,7 +190,12 @@ public class JavaManager
 
     public List<JavaEntry> GetSortedJavaList()
     {
-        var ret = _javaEntrys.Values.ToList();
+        List<JavaEntry> ret;
+        // 【修复】后台扫描会写入字典，列表快照必须在锁内复制，避免抛出“集合已修改”或数组复制异常。
+        lock (_javaEntrys)
+        {
+            ret = _javaEntrys.Values.ToList();
+        }
         ret.Sort((a, b) =>
         {
             var versionCmp = a.Installation.Version.CompareTo(b.Installation.Version);
@@ -202,12 +216,20 @@ public class JavaManager
 
     public bool ExistAnyJava()
     {
-        return _javaEntrys.Count != 0;
+        // 【修复】字典写入发生在扫描线程，读取数量同样需要加锁。
+        lock (_javaEntrys)
+        {
+            return _javaEntrys.Count != 0;
+        }
     }
 
     public bool Exist(string javaExePath)
     {
-        return _javaEntrys.ContainsKey(javaExePath);
+        // 【修复】字典写入发生在扫描线程，查询条目同样需要加锁。
+        lock (_javaEntrys)
+        {
+            return _javaEntrys.ContainsKey(javaExePath);
+        }
     }
 
     /// <summary>
