@@ -1354,18 +1354,18 @@ public partial class FormMain
     }
 
     /// <summary>
-    ///     最大化时去掉四周用于投影的 10px 留白，避免窗口边缘出现一条底色边框。
-    ///     还原时恢复 10px 留白与 6px 内容圆角，尺寸与原先保持一致。
+    ///     取消窗口正常态与最大化时四周用于投影的 10px 留白与 6px 内容圆角，
+    ///     避免在深色或彩色页面背景旁露出一圈白色窗口底色边框。
     /// </summary>
     private void ApplyWindowEdgeLayout()
     {
         if (PanBack is null)
             return;
-        var maximized = WindowState == WindowState.Maximized;
-        var margin = maximized ? new Thickness(0d) : new Thickness(10d);
+        // 【修复】PanBack 留出 10px 会露出窗口底色（#fbfbfb），在页面旁边形成白边；统一铺满窗口并取消圆角
+        var margin = new Thickness(0d);
         if (PanBack.Margin != margin)
             PanBack.Margin = margin;
-        var radius = maximized ? 0d : 6d;
+        const double radius = 0d;
         if (!RectForm.RadiusX.Equals(radius))
         {
             RectForm.RadiusX = radius;
