@@ -6,9 +6,9 @@
     mc:Ignorable="d" x:Class="PCL.PageSetupUpdate"
     PanScroll="{Binding ElementName=PanBack}">
     <local:MyScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" x:Name="PanBack">
-        <StackPanel x:Name="PanMain" Margin="25,25,25,10">
-            <local:MyCard Height="Auto">
-                <StackPanel Margin="20,15,20,15">
+        <StackPanel x:Name="PanMain" Margin="25,25,25,25">
+            <local:MyCard Height="Auto" Margin="0,0,0,15">
+                <StackPanel Margin="20,20,20,20">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" SharedSizeGroup="Name" />
@@ -16,17 +16,18 @@
                             <ColumnDefinition Width="8" />
                             <ColumnDefinition Width="75" />
                         </Grid.ColumnDefinitions>
+                        <!-- 【修复】统一首卡行高与行距，避免三行控件上下挤在一起 -->
                         <Grid.RowDefinitions>
-                            <RowDefinition Height="28" />
-                            <RowDefinition Height="7" />
-                            <RowDefinition Height="28" />
-                            <RowDefinition Height="7" />
-                            <RowDefinition Height="28" />
+                            <RowDefinition Height="32" />
+                            <RowDefinition Height="10" />
+                            <RowDefinition Height="32" />
+                            <RowDefinition Height="10" />
+                            <RowDefinition Height="32" />
                         </Grid.RowDefinitions>
                         <TextBlock Text="{DynamicResource Setup.Update.Channel.Title}" Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                   Margin="0,0,25,0" />
+                                   Margin="0,0,20,0" />
                         <local:MyComboBox x:Name="ComboSystemUpdateChannel" Tag="SystemUpdateChannel" Grid.Column="1"
-                                          Grid.ColumnSpan="3" Grid.Row="0"
+                                          Grid.ColumnSpan="3" Grid.Row="0" Height="30"
                                           SelectionChanged="ComboSystemUpdateBranch_SelectionChanged">
                             <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Channel.Release}"
                                                   ToolTip="{DynamicResource Setup.Update.Channel.Release.ToolTip}" />
@@ -37,9 +38,9 @@
                                                   Visibility="Collapsed" />
                         </local:MyComboBox>
                         <TextBlock Text="{DynamicResource Setup.Update.Auto.Title}" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Left"
-                                   Margin="0,0,25,0" />
+                                   Margin="0,0,20,0" />
                         <local:MyComboBox x:Name="ComboSystemUpdateMode" Tag="SystemUpdateMode" Grid.Column="1"
-                                          Grid.ColumnSpan="3" Grid.Row="2"
+                                          Grid.ColumnSpan="3" Grid.Row="2" Height="30"
                                           SelectionChanged="ComboSystemUpdateMode_SelectionChanged">
                             <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Auto.DownloadAndInstall}" ToolTip="{DynamicResource Setup.Update.Auto.DownloadAndInstall.ToolTip}" />
                             <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Auto.DownloadAndNotify}" ToolTip="{DynamicResource Setup.Update.Auto.DownloadAndNotify.ToolTip}" />
@@ -47,8 +48,8 @@
                             <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Auto.Disabled}" ToolTip="{DynamicResource Setup.Update.Auto.Disabled.ToolTip}" />
                         </local:MyComboBox>
                         <TextBlock Text="{DynamicResource Setup.Update.MirrorChyanCdk.Label}" Grid.Row="4" VerticalAlignment="Center"
-                                   HorizontalAlignment="Left" Margin="0,0,25,0" />
-                        <PasswordBox x:Name="TextMirrorCDK"
+                                   HorizontalAlignment="Left" Margin="0,0,20,0" />
+                        <PasswordBox x:Name="TextMirrorCDK" Height="30"
                                       ToolTip="{DynamicResource Setup.Update.MirrorChyanCdk.ToolTip}"
                                      Grid.Row="4" Grid.Column="1"
                                      PasswordChanged="TextMirrorCDK_PasswordChanged" />
@@ -60,7 +61,8 @@
             <local:MyCard Title="{DynamicResource Setup.Update.Acceleration.Title}" Margin="0,0,0,15" CanSwap="True">
                 <StackPanel Margin="20,40,20,20">
                     <TextBlock Text="{DynamicResource Setup.Update.Acceleration.Description}" TextWrapping="Wrap" />
-                    <local:MyComboBox x:Name="ComboUpdateAcceleration" Margin="0,14,0,0"
+                    <!-- 【修复】与首卡下拉框统一高度 30，避免加速下拉框比上方控件更扁更小 -->
+                    <local:MyComboBox x:Name="ComboUpdateAcceleration" Margin="0,12,0,0" Height="30"
                                       SelectionChanged="ComboUpdateAcceleration_SelectionChanged">
                         <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Acceleration.Auto}" />
                         <local:MyComboBoxItem Content="{DynamicResource Setup.Update.Acceleration.Preset.Ghfast}" />
@@ -78,7 +80,8 @@
                                Margin="0,6,0,0" Opacity="0.65" />
                 </StackPanel>
             </local:MyCard>
-            <local:MyCard x:Name="CardUpdate" Margin="0,15">
+            <!-- 【修复】卡片间距统一由各卡片底部 15px 提供，避免上卡与下卡贴在一起或间距不一致 -->
+            <local:MyCard x:Name="CardUpdate" Margin="0,0,0,15">
                 <StackPanel Margin="20,20,20,20">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -118,7 +121,7 @@
                     </Grid>
                 </StackPanel>
             </local:MyCard>
-            <local:MyCard x:Name="CardCheck" Margin="0,15" Visibility="Collapsed">
+            <local:MyCard x:Name="CardCheck" Margin="0,0,0,15" Visibility="Collapsed">
                 <StackPanel Margin="20,20,20,20">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -152,7 +155,7 @@
                     </Grid>
                 </StackPanel>
             </local:MyCard>
-            <local:MyCard x:Name="CardOtherOption" Title="{DynamicResource Setup.Update.OtherOptions.Title}" CanSwap="True" IsSwapped="True"
+            <local:MyCard x:Name="CardOtherOption" Title="{DynamicResource Setup.Update.OtherOptions.Title}" Margin="0,0,0,15" CanSwap="True" IsSwapped="True"
                           Visibility="Collapsed">
                 <StackPanel Margin="20,40,20,20">
                     <Grid>
